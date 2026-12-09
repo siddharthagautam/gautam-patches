@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.1",
+  "version": "1.0.0-dev.2",
   "patches": [
     {
       "name": "Hide banner ads",
@@ -20,6 +20,74 @@
             {
               "version": "1.0",
               "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide the Quick Cut Lens+ offer",
+      "description": "Hide the Get Lens+ button on the Quick Cut editor screen.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "OLED black native backgrounds",
+      "description": "Use pure black for three native dark-theme background values in Snapchat 14.35.1.0.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
               "isExperimental": false,
               "minSdk": null,
               "description": null

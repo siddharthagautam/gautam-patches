@@ -1,3 +1,9 @@
+## [1.0.0-dev.2](https://github.com/siddharthagautam/gautam-patches/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-09)
+
+### ✨ New Features
+
+* add OLED backgrounds and hide the Snapchat Quick Cut Lens+ offer ([ba758eb](https://github.com/siddharthagautam/gautam-patches/commit/ba758eb814cf8b79a522b6f7d3a754fa1cc6b792))
+
 ## 1.0.0-dev.1 (2026-09-18)
 
 ### 🐛 Bug Fixes

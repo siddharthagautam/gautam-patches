@@ -9,7 +9,7 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 ## Available patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0-dev.1](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.0.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;1 patches total
+> **[v1.0.0-dev.2](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.0.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;3 patches total
 <details open>
 <summary>📦 QR Scanner&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
@@ -22,6 +22,22 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Hide banner ads](#hide-banner-ads) | Hides and collapses banner ads on the home and scan-result screens. |  |
+
+</details>
+
+<details open>
+<summary>📦 Snapchat&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 14.35.1.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Hide the Quick Cut Lens+ offer](#hide-the-quick-cut-lens-offer) | Hide the Get Lens+ button on the Quick Cut editor screen. |  |
+| [OLED black native backgrounds](#oled-black-native-backgrounds) | Use pure black for three native dark-theme background values in Snapchat 14.35.1.0. |  |
 
 </details>
 
