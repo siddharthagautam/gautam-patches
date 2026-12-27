@@ -1,3 +1,9 @@
+## [1.2.0-dev.3](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **snapchat:** patch exact Quick Cut binary layout without decoding resources ([badbdcf](https://github.com/siddharthagautam/gautam-patches/commit/badbdcfe13b18ba65352f4869069c8d34cde5ef8))
+
 ## [1.2.0-dev.2](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.1...v1.2.0-dev.2) (2026-12-27)
 
 ### 🐛 Bug Fixes
