@@ -30,26 +30,49 @@ private val darkPresets = linkedMapOf(
     "Deep slate" to 0x101820,
 )
 
-internal fun applyOledColors(table: ByteArray, rgb: Int = 0x000000) {
-    require(rgb in 0..0xFFFFFF) { "Expected an opaque RGB color." }
-    val digest = MessageDigest.getInstance("SHA-256").digest(table)
+// helios_button_accent_background.xml uses attr 0x7f040284 when enabled.
+// The disabled state (0x7f040288) and black foreground (0x7f04029e) stay intact.
+private val accentOffsets = intArrayOf(63_036_652, 63_037_352, 63_038_688, 63_039_352)
+private val accentPresets = linkedMapOf(
+    "Sky" to 0x56D6FF,
+    "Mint" to 0x62E6B0,
+    "Lavender" to 0xC3ABFF,
+    "Peach" to 0xFFAA83,
+)
+
+private fun rgbBytes(rgb: Int) = byteArrayOf(rgb.toByte(), (rgb ushr 8).toByte(), (rgb ushr 16).toByte())
+
+// Either patch can run first. Normalize only a complete, recognized companion
+// preset in the digest stream. Never mutate the companion bytes or the alpha.
+private fun applyPalette(table: ByteArray, rgb: Int, accent: Boolean) {
+    val companionOffsets = if (accent) darkColorOffsets else accentOffsets
+    val companionColors = if (accent) darkPresets.values else accentPresets.values
+    val original = if (accent) 0x121212 else 0xFFFC00
+    require(table.size == 63_154_396) { "Unexpected Snapchat resource table size." }
+    val actual = table.copyOfRange(companionOffsets.first(), companionOffsets.first() + 3)
+    require((companionColors + original).any { actual.contentEquals(rgbBytes(it)) }) {
+        "Unrecognized Snapchat companion color."
+    }
+    val hash = MessageDigest.getInstance("SHA-256")
+    var cursor = 0
+    for (offset in companionOffsets) {
+        require(table.copyOfRange(offset, offset + 3).contentEquals(actual)) {
+            "Inconsistent Snapchat companion colors."
+        }
+        hash.update(table, cursor, offset - cursor)
+        hash.update(rgbBytes(original))
+        cursor = offset + 3
+    }
+    hash.update(table, cursor, table.size - cursor)
     val expected = TABLE_SHA256.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-    require(digest.contentEquals(expected)) { "The resource table does not match the supported Snapchat build." }
-    for (offset in darkColorOffsets) {
-        require(offset >= 0 && offset <= table.size - 4) {
-            "Native dark background offset is outside the resource table."
-        }
-        require((0 until 3).all { table[offset + it] == 0x12.toByte() } && table[offset + 3] == 0xff.toByte()) {
-            "The expected opaque dark background is missing at offset $offset."
-        }
-    }
-    for (offset in darkColorOffsets) {
-        // The resource table stores ARGB colors as little-endian B, G, R, A.
-        table[offset] = (rgb and 0xff).toByte()
-        table[offset + 1] = ((rgb ushr 8) and 0xff).toByte()
-        table[offset + 2] = ((rgb ushr 16) and 0xff).toByte()
-        // Keep the validated 0xff alpha byte unchanged.
-    }
+    require(hash.digest().contentEquals(expected)) { "Unsupported Snapchat resource table." }
+    val targets = if (accent) accentOffsets else darkColorOffsets
+    for (offset in targets) rgbBytes(rgb).copyInto(table, offset)
+}
+
+internal fun applyOledColors(table: ByteArray, rgb: Int = 0x000000) {
+    require(rgb in darkPresets.values) { "Unknown background preset." }
+    applyPalette(table, rgb, accent = false)
 }
 
 @Suppress("unused")
@@ -70,5 +93,27 @@ val oledBackground = patch(
         val bytes = resourceTable.readBytes()
         applyOledColors(bytes, darkPresets.getValue(requireNotNull(background)))
         resourceTable.writeBytes(bytes)
+    }
+}
+
+@Suppress("unused")
+val snapchatButtonAccent = patch(
+    name = "Custom button accent colors",
+    description = "Choose Sky, Mint, Lavender or Peach for native accent buttons in light and dark themes. Leave off for Snapchat yellow.",
+    default = false,
+) {
+    compatibleWith(snapchatBuild)
+    val color by stringOption(
+        key = "snapchatButtonAccent",
+        title = "Button accent",
+        default = "Sky",
+        values = accentPresets.keys.associateWith { it },
+        required = true,
+    )
+    execute {
+        val file = resourceFile("resources.arsc")
+        val bytes = file.readBytes()
+        applyPalette(bytes, accentPresets.getValue(requireNotNull(color)), accent = true)
+        file.writeBytes(bytes)
     }
 }
