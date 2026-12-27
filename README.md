@@ -11,7 +11,7 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 ## Available patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.6)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;21 patches total
+> **[v1.2.0-dev.7](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.7)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;22 patches total
 <details open>
 <summary>📦 Vaporgram Photo & Video Editor&nbsp;&nbsp;•&nbsp;&nbsp;11 patches</summary>
 <br>
@@ -38,7 +38,7 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 </details>
 
 <details open>
-<summary>📦 Snapchat&nbsp;&nbsp;•&nbsp;&nbsp;9 patches</summary>
+<summary>📦 Snapchat&nbsp;&nbsp;•&nbsp;&nbsp;10 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -52,6 +52,7 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 | [Hide Snapchat Direct Share suggestions](#hide-snapchat-direct-share-suggestions) | Remove Snapchat's photo, video and text contact targets from Android sharing metadata. Keep regular Share intents. Cached suggestions may remain. |  |
 | [Hide the Quick Cut Lens+ offer](#hide-the-quick-cut-lens-offer) | Hide the Get Lens+ button on the Quick Cut editor screen. |  |
 | [OLED black native backgrounds](#oled-black-native-backgrounds) | Choose pure black or a dark color preset for three native dark-theme backgrounds in Snapchat 14.35.1.0. | • Dark background |
+| [Reduce fixed-slot feed ads](#reduce-fixed-slot-feed-ads) | Experimental. Use the no-ad branch in Snapchat's local fixed-slot feed insertion logic. Other placements, including Chat, may remain. |  |
 | [Remove AdServices attribution permission](#remove-adservices-attribution-permission) | Remove Snapchat's Android AdServices attribution permission. This does not hide ads. |  |
 | [Remove address book permissions](#remove-address-book-permissions) | Remove contact read, write and profile permissions. Contact syncing and friend suggestions may stop working. |  |
 | [Remove advertising ID permissions](#remove-advertising-id-permissions) | Remove Google Play and Android AdServices advertising ID permissions. Ads and other identifiers can remain. |  |

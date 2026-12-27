@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T21:11:23",
-  "description": "## [1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.5...v1.2.0-dev.6) (2026-12-27)\n\n### ✨ New Features\n\n* **snapchat:** add opt-in ad privacy, location, contacts and Direct Share controls ([398f89b](https://github.com/siddharthagautam/gautam-patches/commit/398f89b4d5bd5ef24a9e8b050649261e93a8f750))",
-  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.6/patches-1.2.0-dev.6.mpp",
+  "created_at": "2026-12-27T21:22:34",
+  "description": "## [1.2.0-dev.7](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.6...v1.2.0-dev.7) (2026-12-27)\n\n### ✨ New Features\n\n* **snapchat:** reduce fixed-slot feed ads and preserve standalone resources ([e07a020](https://github.com/siddharthagautam/gautam-patches/commit/e07a02018732bd28b870781503a65950543f894c))",
+  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.7/patches-1.2.0-dev.7.mpp",
   "signature_download_url": "",
-  "version": "1.2.0-dev.6"
+  "version": "1.2.0-dev.7"
 }

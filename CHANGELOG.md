@@ -1,3 +1,9 @@
+## [1.2.0-dev.7](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.6...v1.2.0-dev.7) (2026-12-27)
+
+### ✨ New Features
+
+* **snapchat:** reduce fixed-slot feed ads and preserve standalone resources ([e07a020](https://github.com/siddharthagautam/gautam-patches/commit/e07a02018732bd28b870781503a65950543f894c))
+
 ## [1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.5...v1.2.0-dev.6) (2026-12-27)
 
 ### ✨ New Features
