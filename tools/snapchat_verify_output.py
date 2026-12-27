@@ -91,7 +91,7 @@ def check_quick_cut(original, patched):
         raise ValueError("Quick Cut has unrelated layout changes")
 
 
-def expected_table(original, preset, accent=None):
+def expected_table(original, preset, accent=None, preserve=False):
     table = bytearray(original)
     if preset is not None:
         rgb = PRESETS[preset].to_bytes(3, "little")
@@ -103,6 +103,11 @@ def expected_table(original, preset, accent=None):
             if table[offset:offset + 4] != bytes.fromhex("00fcffff"):
                 raise ValueError("Unexpected accent color or alpha")
             table[offset:offset + 3] = rgb
+    if preserve and preset is None and accent is None:
+        offset = 43_421_855
+        if table[offset - 3:offset + 5] != bytes.fromhex("0800001d121212ff"):
+            raise ValueError("Unexpected opaque color encoding")
+        table[offset] = 0x1c
     return table
 
 
@@ -142,7 +147,7 @@ def check_archives(original, patched, color, quick_cut, accent=None, privacy=())
                         raise ValueError(f"Unexpected APK payload change: {name}")
                     if not chunk:
                         break
-        expected = expected_table(src.read("resources.arsc"), color, accent)
+        expected = expected_table(src.read("resources.arsc"), color, accent, preserve=bool(quick_cut or privacy))
         if dst.read("resources.arsc") != expected:
             raise ValueError("Resource table differs beyond the selected color bytes")
 

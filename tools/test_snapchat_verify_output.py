@@ -38,6 +38,20 @@ class PaletteTests(unittest.TestCase):
             verifier.expected_table(self.original[:3] + bytes(1) + self.original[4:], None, "Sky")
 
 
+class PreservationTests(unittest.TestCase):
+    def test_only_color_type_changes(self):
+        original = bytearray(43_421_864)
+        original[43_421_852:43_421_860] = bytes.fromhex("0800001d121212ff")
+        actual = verifier.expected_table(original, None, preserve=True)
+        self.assertEqual(actual[43_421_852:43_421_860], bytes.fromhex("0800001c121212ff"))
+        actual[43_421_855] = 0x1d
+        self.assertEqual(actual, original)
+
+    def test_reject_unknown_encoding(self):
+        with self.assertRaises(ValueError):
+            verifier.expected_table(bytes(8), None, preserve=True)
+
+
 class OutputVerificationTests(unittest.TestCase):
     def setUp(self):
         self.offer = node("FrameLayout", children=[

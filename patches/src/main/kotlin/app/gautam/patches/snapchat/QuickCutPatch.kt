@@ -9,6 +9,7 @@ val hideQuickCutLensOffer = patch(
     description = "Hide the Get Lens+ button on the Quick Cut editor screen.",
 ) {
     compatibleWith(snapchatBuild)
+    dependsOn(preserveSnapchatResourceTable)
     execute {
         resourceXml("res/PL2.xml").use { layout ->
             val root = layout.root

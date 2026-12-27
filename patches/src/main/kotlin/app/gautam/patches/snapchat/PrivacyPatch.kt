@@ -6,6 +6,7 @@ import app.morphe.patcher.patch.resourceXml
 private fun permissionPatch(title: String, summary: String, vararg permissions: String) =
     patch(name = title, description = summary, default = false) {
         compatibleWith(snapchatBuild)
+        dependsOn(preserveSnapchatResourceTable)
         execute {
             resourceXml("AndroidManifest.xml").use { manifest ->
                 val declarations = manifest.root.children.filter {
@@ -67,6 +68,7 @@ val directShare = patch(
     default = false,
 ) {
     compatibleWith(snapchatBuild)
+    dependsOn(preserveSnapchatResourceTable)
     execute {
         resourceXml("AndroidManifest.xml").use { manifest ->
             val app = manifest.root.children.single { it.tag == "application" }
