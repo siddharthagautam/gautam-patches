@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T20:54:54",
-  "description": "## [1.2.0-dev.4](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.3...v1.2.0-dev.4) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* **snapchat:** restore working Quick Cut XML patch after raw access fails ([8619300](https://github.com/siddharthagautam/gautam-patches/commit/8619300fdaa4337687cf66b3a8d040f9d5a08271))",
-  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.4/patches-1.2.0-dev.4.mpp",
+  "created_at": "2026-12-27T21:05:22",
+  "description": "## [1.2.0-dev.5](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.4...v1.2.0-dev.5) (2026-12-27)\n\n### ✨ New Features\n\n* **snapchat:** add optional native button accents with strict palette validation ([d6c3be8](https://github.com/siddharthagautam/gautam-patches/commit/d6c3be8e088b685fed750f930c95918cd17a445f))",
+  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.5/patches-1.2.0-dev.5.mpp",
   "signature_download_url": "",
-  "version": "1.2.0-dev.4"
+  "version": "1.2.0-dev.5"
 }

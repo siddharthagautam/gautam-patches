@@ -11,7 +11,7 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 ## Available patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.2.0-dev.4](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.4)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;14 patches total
+> **[v1.2.0-dev.5](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.5)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;15 patches total
 <details open>
 <summary>📦 Vaporgram Photo & Video Editor&nbsp;&nbsp;•&nbsp;&nbsp;11 patches</summary>
 <br>
@@ -38,6 +38,23 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 </details>
 
 <details open>
+<summary>📦 Snapchat&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 14.35.1.0 |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Custom button accent colors](#custom-button-accent-colors) | Choose Sky, Mint, Lavender or Peach for native accent buttons in light and dark themes. Leave off for Snapchat yellow. | • Button accent |
+| [Hide the Quick Cut Lens+ offer](#hide-the-quick-cut-lens-offer) | Hide the Get Lens+ button on the Quick Cut editor screen. |  |
+| [OLED black native backgrounds](#oled-black-native-backgrounds) | Choose pure black or a dark color preset for three native dark-theme backgrounds in Snapchat 14.35.1.0. | • Dark background |
+
+</details>
+
+<details open>
 <summary>📦 QR Scanner&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
 
@@ -49,22 +66,6 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 | 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
 |----------|----------------|-----------|
 | [Hide banner ads](#hide-banner-ads) | Hides and collapses banner ads on the home and scan-result screens. |  |
-
-</details>
-
-<details open>
-<summary>📦 Snapchat&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
-<br>
-
-**🎯 Supported versions:**
-
-| 14.35.1.0 |
-| :---: |
-
-| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
-|----------|----------------|-----------|
-| [Hide the Quick Cut Lens+ offer](#hide-the-quick-cut-lens-offer) | Hide the Get Lens+ button on the Quick Cut editor screen. |  |
-| [OLED black native backgrounds](#oled-black-native-backgrounds) | Choose pure black or a dark color preset for three native dark-theme backgrounds in Snapchat 14.35.1.0. | • Dark background |
 
 </details>
 

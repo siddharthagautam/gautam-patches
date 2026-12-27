@@ -1,3 +1,9 @@
+## [1.2.0-dev.5](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.4...v1.2.0-dev.5) (2026-12-27)
+
+### ✨ New Features
+
+* **snapchat:** add optional native button accents with strict palette validation ([d6c3be8](https://github.com/siddharthagautam/gautam-patches/commit/d6c3be8e088b685fed750f930c95918cd17a445f))
+
 ## [1.2.0-dev.4](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.3...v1.2.0-dev.4) (2026-12-27)
 
 ### 🐛 Bug Fixes
