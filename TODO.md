@@ -81,7 +81,8 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 ## Release gate
 - [x] Both Snapchat changes passed compilation and prerelease CI.
 - [ ] Test APK patching passes with exact supported version.
-- [ ] Device smoke tests documented.
+- [x] Morphe Manager on-device patch-only test passed for combined patches (see evidence below).
+- [ ] Controlled launch and runtime UI smoke tests documented; do not risk an existing account or installation.
 - [x] Non-Snapchat source code and generated metadata verified unchanged; full bundle compiled. Runtime regression tests remain pending.
 - [x] User explicitly approved stable release on 2026-12-27; release remains conditional on passing the other gates.
 
@@ -98,4 +99,9 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 ### Subsequent candidate results
 - dev.3 CI succeeded after retry, but Morphe Desktop failed on Quick Cut raw resource access before making edits (`Package com.snapchat.android not found`). Do not use dev.3. Public patcher API resolves res/ resource paths only through decoded resource packages; a raw resource patch does not populate them. The prototype succeeded but the actual bundle did not.
 - Restored guarded XML implementation, [v1.2.0-dev.4](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.4), [successful CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52169955563), asset SHA-256 `031b537e159ae949c7aaf4fa455074edd82c8c55d21067ed40ed43553e5df220`. Actual Morphe Desktop patch and strict verification passed combined both patches with OLED black. Quick Cut-only application succeeded but strict resource table check still fails. No stable promotion. All 12 other-app metadata records remain identical to stable and 14 total patches present.
-- Owner confirmed wireless ADB connected on their local computer; the hosted workspace has no local network access or ADB device transport. Requested a patch-only Morphe Manager test for dev.4 with both patches enabled; do not install over personal Snapchat. Await sanitized patch log and device Android/Manager versions. Runtime tests and standalone Quick Cut regression remain release blockers.
+- Owner confirmed wireless ADB connected on their local computer; the hosted workspace has no local network access or ADB device transport. Requested a patch-only Morphe Manager test for dev.4 with both patches enabled; do not install over personal Snapchat. Owner supplied screenshot evidence below; Manager patch-only gate passed for both patches together. Runtime tests and standalone Quick Cut regression remain release blockers.
+
+## Phone verification — 2026-12-27
+- Owner provided two Morphe Manager patching-report screenshots. Snapchat standalone 14.35.1.0, input 211.45 MB, Gautam 1.2.0-dev.4, 2 patches selected, Android 17 (API 37), Samsung arm64-v8a, Manager 2.13.0, patcher 2.9.2, JVM 3072 MB.
+- Both `Hide the Quick Cut Lens+ offer` and `OLED black native backgrounds` succeeded; output signing succeeded and Manager reported **Patching succeeded**. Output 173.67 MB, 2 s, peak memory 586 MB. Log shows 21 non-arm64 library files stripped, consistent with Manager's architecture selection. The specific OLED option is not visible in the screenshots; combined OLED black was requested and independently verified in Desktop.
+- No installation, launch, account sign-in, screenshot notification behavior or visual feature behavior is evidenced by this patch report. No claim of runtime safety or no-ban guarantee. Standalone Quick Cut resource-table regression remains open. Stable v1.1.0 unchanged; PR #16 remains draft.
