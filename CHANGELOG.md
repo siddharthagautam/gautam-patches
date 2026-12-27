@@ -1,3 +1,9 @@
+## [1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.5...v1.2.0-dev.6) (2026-12-27)
+
+### ✨ New Features
+
+* **snapchat:** add opt-in ad privacy, location, contacts and Direct Share controls ([398f89b](https://github.com/siddharthagautam/gautam-patches/commit/398f89b4d5bd5ef24a9e8b050649261e93a8f750))
+
 ## [1.2.0-dev.5](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.4...v1.2.0-dev.5) (2026-12-27)
 
 ### ✨ New Features

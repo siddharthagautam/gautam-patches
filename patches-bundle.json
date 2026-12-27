@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T21:05:22",
-  "description": "## [1.2.0-dev.5](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.4...v1.2.0-dev.5) (2026-12-27)\n\n### ✨ New Features\n\n* **snapchat:** add optional native button accents with strict palette validation ([d6c3be8](https://github.com/siddharthagautam/gautam-patches/commit/d6c3be8e088b685fed750f930c95918cd17a445f))",
-  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.5/patches-1.2.0-dev.5.mpp",
+  "created_at": "2026-12-27T21:11:23",
+  "description": "## [1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.5...v1.2.0-dev.6) (2026-12-27)\n\n### ✨ New Features\n\n* **snapchat:** add opt-in ad privacy, location, contacts and Direct Share controls ([398f89b](https://github.com/siddharthagautam/gautam-patches/commit/398f89b4d5bd5ef24a9e8b050649261e93a8f750))",
+  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.6/patches-1.2.0-dev.6.mpp",
   "signature_download_url": "",
-  "version": "1.2.0-dev.5"
+  "version": "1.2.0-dev.6"
 }

@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.2.0-dev.5",
+  "version": "1.2.0-dev.6",
   "patches": [
     {
       "name": "Choose startup tab",
@@ -149,6 +149,40 @@
               },
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide Snapchat Direct Share suggestions",
+      "description": "Remove Snapchat's photo, video and text contact targets from Android sharing metadata. Keep regular Share intents. Cached suggestions may remain.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
+              "isExperimental": false,
+              "minSdk": null,
               "description": null
             }
           ]
@@ -332,6 +366,108 @@
       "options": []
     },
     {
+      "name": "Remove AdServices attribution permission",
+      "description": "Remove Snapchat's Android AdServices attribution permission. This does not hide ads.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove address book permissions",
+      "description": "Remove contact read, write and profile permissions. Contact syncing and friend suggestions may stop working.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove advertising ID permissions",
+      "description": "Remove Google Play and Android AdServices advertising ID permissions. Ads and other identifiers can remain.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "Remove automatic rating popup",
       "description": "Keep the share screen open without scheduling the rating request.",
       "default": true,
@@ -355,6 +491,74 @@
               },
               "isExperimental": false,
               "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove background location permission",
+      "description": "Keep foreground location permissions. Background location sharing and Snap Map updates may be limited.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove media location permission",
+      "description": "Remove the permission for unredacted location metadata from shared media. Does not strip metadata from files.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "com.snapchat.android",
+          "name": "Snapchat",
+          "description": null,
+          "apkFileType": "APK",
+          "appIconColor": null,
+          "signatures": [
+            "2f1caafca1ed30d0b4e38863eefabea0e815711fa4cf79b822519a8259d95a58"
+          ],
+          "targets": [
+            {
+              "version": "14.35.1.0",
+              "versionCodes": {
+                "ARM64_V8A": 332472,
+                "ARMEABI_V7A": 332472,
+                "X86_64": 332472,
+                "X86": 332472
+              },
+              "isExperimental": false,
+              "minSdk": null,
               "description": null
             }
           ]
