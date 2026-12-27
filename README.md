@@ -11,9 +11,9 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 ## Available patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;13 patches total
+> **[v1.1.0-dev.1](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.1.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;14 patches total
 <details open>
-<summary>📦 Vaporgram Photo & Video Editor&nbsp;&nbsp;•&nbsp;&nbsp;10 patches</summary>
+<summary>📦 Vaporgram Photo & Video Editor&nbsp;&nbsp;•&nbsp;&nbsp;11 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -25,6 +25,7 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 |----------|----------------|-----------|
 | [Choose startup tab](#choose-startup-tab) | Open Photo, Video or GIF on a fresh launch. Restored sessions keep their selected tab. | • Startup tab |
 | [Disable publisher first-party ID](#disable-publisher-first-party-id) | Ask Google Mobile Ads to disable its publisher ID after initialization. Other identifiers are unchanged. |  |
+| [Hide AD-marked effects and frames](#hide-ad-marked-effects-and-frames) | Collapse the entire thumbnail for ad-supported items. Does not unlock them. |  |
 | [Hide share reminder](#hide-share-reminder) | Give the saved preview more space by hiding the yellow hashtag reminder. |  |
 | [Prism settings](#prism-settings) | Change the startup tab, wallpaper and share screen controls from Vaporgram Settings. |  |
 | [Remove automatic rating popup](#remove-automatic-rating-popup) | Keep the share screen open without scheduling the rating request. |  |
