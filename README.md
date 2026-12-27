@@ -1,91 +1,83 @@
-# 👋🧩 Morphe Patches template
+# Gautam Patches
 
-Template repository for Morphe Patches.
+Community-maintained patches for Android apps, built for [Morphe](https://github.com/MorpheApp).
 
-## ❓ About
+## Add this source to Morphe
 
-Patches for apps I like.
+https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 
-<!-- TODO: Update this about section with a brief introduction/summary about this repo and what it offers. -->
+[Vaporgram setup, Prism settings and device tests](docs/vaporgram.md)
 
-### How to use these patches
-
-Click here to add these patches to Morphe: https://morphe.software/add-source?github=xyz-user/xyz-patches
-
-## 🩹 Patches list
+## Available patches
 
 <!-- PATCHES_START EXPANDED -->
+> **[v1.0.0-dev.3](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.0.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;13 patches total
+<details open>
+<summary>📦 Vaporgram Photo & Video Editor&nbsp;&nbsp;•&nbsp;&nbsp;10 patches</summary>
+<br>
 
-<!-- Do not modify this section by hand. The patch list is generated when release.yml creates a new release.
-     
-     If you wish for the patches list to be collapsed, then remove the word 'EXPANDED' from the comment tag above.
+**🎯 Supported versions:**
 
-     If you wish to manually keep this list updated then remove the PATCHES_START and PATCHES_END 
-     comment blocks entirely. -->
+| 9.0.7-major |
+| :---: |
 
-#### A list of your patches will automatically be shown here after your first patches release is created.
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Choose startup tab](#choose-startup-tab) | Open Photo, Video or GIF on a fresh launch. Restored sessions keep their selected tab. | • Startup tab |
+| [Disable publisher first-party ID](#disable-publisher-first-party-id) | Ask Google Mobile Ads to disable its publisher ID after initialization. Other identifiers are unchanged. |  |
+| [Hide share reminder](#hide-share-reminder) | Give the saved preview more space by hiding the yellow hashtag reminder. |  |
+| [Prism settings](#prism-settings) | Change the startup tab, wallpaper and share screen controls from Vaporgram Settings. |  |
+| [Remove automatic rating popup](#remove-automatic-rating-popup) | Keep the share screen open without scheduling the rating request. |  |
+| [Skip GIF and artwork export interstitials](#skip-gif-and-artwork-export-interstitials) | Continue directly after saving GIFs and artwork. |  |
+| [Skip app-open ads](#skip-app-open-ads) | Prevent Vaporgram from preloading a fullscreen ad for launch or return to the app. |  |
+| [Skip creation tool completion interstitials](#skip-creation-tool-completion-interstitials) | Keep the existing completion actions for frame creation, sticker effects and background removal. |  |
+| [Skip photo and video export interstitials](#skip-photo-and-video-export-interstitials) | Use the built-in no-ad continuation after saving photos and videos. |  |
+| [Solid home background](#solid-home-background) | Replace the randomized home GIF with a solid color. Editor previews remain animated. | • Home color |
 
-&nbsp;
+</details>
 
-## 🚀 Getting development started
+<details open>
+<summary>📦 QR Scanner&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
+<br>
 
-To start using this template, follow these steps:
+**🎯 Supported versions:**
 
-1. [Setup](https://github.com/MorpheApp/morphe-documentation/blob/main/docs/morphe-development/README.md) your development environment including adding a GitHub PAT as described [here](https://github.com/MorpheApp/morphe-patcher/blob/main/docs/2_1_setup.md#-prepare-the-environment).
-2. [Create a new repository using this template](https://github.com/new?template_name=morphe-patches-template&template_owner=MorpheApp). Select create a new repository, and **enable 'Include all branches'** 
-3. Enable "Allow GitHub Actions to create and approve pull requests" in your repo Settings > Actions > General > Workflow permissions
-4. Update the [build.gradle.kts](patches/build.gradle.kts) file (Specifically, the 
-   [group of the project](patches/build.gradle.kts#L1), and the [About](patches/build.gradle.kts#L6-L11))
-5. Update the [README.md](README.md) file to be specific of your repo, and update the links in the [issue templates](.github/ISSUE_TEMPLATE).
-6. Choose a name for your patches project. Keep in mind you must use a name that does not 
-   imply authorship by the Morphe open source project. If unsure, then simply name these
-   patches after yourself ("UserXYZ Morphe patches"). See the [NOTICE](NOTICE) for details. 
-7. (Optional): Add `patches-bundle.png` to the project if you want a custom icon to show in
-   Morphe Manager instead of your GitHub profile avatar.
+| 1.0 |
+| :---: |
 
-🎉 You are now ready to start creating patches!
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Hide banner ads](#hide-banner-ads) | Hides and collapses banner ads on the home and scan-result screens. |  |
 
-## 🧑‍💻 Dev usage
+</details>
 
-To develop and release your Patches using this template:
+<details open>
+<summary>📦 Snapchat&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<br>
 
-- **Make all changes to the `dev` branch.**
-- For local development work build your patches using the gradle task `./gradlew buildAndroid` to generate the mpp file found in `patches/build/libs/patches-*.mpp`. Apply your patches locally using Morphe Desktop tool like any other patch bundle.
-- Always use [Semantic commit](https://kapeli.com/cheat_sheets/Semantic_Commits.docset/Contents/Resources/Documents/index) messages for commits. To keep it simple use only 3 commit message types: 
-  - `feat: Added a new feature`
-  - `fix: Some problem now fixed`
-  - `chore: Random change you do not want in the user facing changelog`
-- Commits of `fix:` and `feat:` will automatically generate new pre-releases and `chore:` will not create a new release.
-- Users can apply your dev branch releases by enabling `pre-release` in Morphe Manager patch sources.
-- When your dev branch is ready, and you want a stable release, merge dev branch to main (do not squash, and only merge).
-- **Always use semantic release (release.yml)**. Do not manually upload or create releases by hand
-  because many files must be updated and release.yml handles everything.
+**🎯 Supported versions:**
 
-## 🤓 Tips
-- See the [patcher documentation](https://github.com/MorpheApp/morphe-patcher/blob/main/docs/1_patcher_intro.md) for more examples of creating patches and fingerprints.
-- Do not use AI to create new release scripts. The `release.yml` here already handles everything.
-  If you need omething custom with your releases then modify the existing `release.yml`
-  and `.releaserc` instead of writing everything new from scratch.
-- Do not manually edit or manually commit any generated files such as: `patches-list.json`,
-  `patches-bundle.json`, `CHANGELOG.md`.  These files will be automatically updated by `release.yml`.
-- Do not force push any semantic release commits as that will break all future releases.
-  If you need to fix a broken release, it's always easiest to create a new release instead of 
-  fixing an existing release.
+| 14.35.1.0 |
+| :---: |
 
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Hide the Quick Cut Lens+ offer](#hide-the-quick-cut-lens-offer) | Hide the Get Lens+ button on the Quick Cut editor screen. |  |
+| [OLED black native backgrounds](#oled-black-native-backgrounds) | Use pure black for three native dark-theme background values in Snapchat 14.35.1.0. |  |
 
-<!-- The patches end tag is intentionally placed here so the first release will clean up 
-     this readme of all developer instructions above. -->
+</details>
+
 <!-- PATCHES_END -->
 
-### 🛠️ Building locally
+## Building locally
 
-- Run `./gradlew buildAndroid`
-- The built patches .mpp file is found in `patches/build/libs/patches-*.mpp`
-- Patch the mpp file using [Morphe-Desktop](https://github.com/MorpheApp/morphe-desktop)
-  like any other patch bundle.
+1. Set up JDK 21, Android SDK Platform 37 and Build Tools 36.0.0.
+2. Run `./gradlew buildAndroid`.
+3. Find the generated bundle at `patches/build/libs/patches-*.mpp`.
+4. Apply it to the original supported APK using Morphe Desktop.
 
-See the [Morphe documentation](https://github.com/MorpheApp/morphe-documentation) for more information.
+Do not redistribute third-party APKs. This repository distributes patch code and patch bundles only.
 
-## 📜 License
+## License
 
-UserXYZ Patches are licensed under the [GNU General Public License v3.0](LICENSE)
+Gautam Patches is licensed under the [GNU General Public License v3.0](LICENSE).
