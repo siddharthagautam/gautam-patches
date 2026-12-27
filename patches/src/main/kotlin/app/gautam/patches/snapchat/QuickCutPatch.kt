@@ -1,45 +1,56 @@
 package app.gautam.patches.snapchat
 
-import app.morphe.patcher.patch.patch
-import app.morphe.patcher.patch.resourceXml
-import app.morphe.patcher.patch.resourceFile
+import app.morphe.patcher.patch.rawResourcePatch
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.security.MessageDigest
+
+private const val QUICK_CUT_LAYOUT_SHA256 = "08098df83f54d7a1a090a8ecdfcc7064ed7fcc954da49c40cd2f0e44ba37eaaa"
+
+// Exact offsets for the single supported binary Android XML resource.
+// Keep the original string pool, resource IDs, and all existing elements unchanged.
+internal fun hideQuickCutOffer(layout: ByteArray): ByteArray {
+    val expected = QUICK_CUT_LAYOUT_SHA256.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+    require(MessageDigest.getInstance("SHA-256").digest(layout).contentEquals(expected)) {
+        "Quick Cut layout does not match the supported Snapchat APK."
+    }
+    val rootStart = 0x66c
+    val offerStart = 0xe10
+    val offerEnd = 0x1040
+    val rootEnd = 0x1eb4
+    val offerText = 0xee8
+    val nodeHeaderSize = 36
+    val attributeSize = 20
+    // Build an extra ConstraintLayout start tag from the existing root header.
+    // Reuse the original visibility=gone and wrap_content attributes.
+    val header = layout.copyOfRange(rootStart, rootStart + nodeHeaderSize)
+    ByteBuffer.wrap(header).order(ByteOrder.LITTLE_ENDIAN).apply {
+        putInt(4, nodeHeaderSize + 3 * attributeSize)
+        putShort(28, 3.toShort())
+        putShort(30, 0.toShort()) // id index
+        putShort(32, 0.toShort()) // class index
+        putShort(34, 0.toShort()) // style index
+    }
+    val visibility = layout.copyOfRange(offerStart + nodeHeaderSize + attributeSize,
+        offerStart + nodeHeaderSize + 2 * attributeSize)
+    val dimensions = layout.copyOfRange(offerText + nodeHeaderSize + 8 * attributeSize,
+        offerText + nodeHeaderSize + 10 * attributeSize)
+    val wrapperEnd = layout.copyOfRange(rootEnd, rootEnd + 24)
+    val patched = layout.copyOfRange(0, offerStart) + header + visibility + dimensions +
+        layout.copyOfRange(offerStart, offerEnd) + wrapperEnd +
+        layout.copyOfRange(offerEnd, layout.size)
+    ByteBuffer.wrap(patched).order(ByteOrder.LITTLE_ENDIAN).putInt(4, patched.size)
+    return patched
+}
 
 @Suppress("unused")
-val hideQuickCutLensOffer = patch(
+val hideQuickCutLensOffer = rawResourcePatch(
     name = "Hide the Quick Cut Lens+ offer",
     description = "Hide the Get Lens+ button on the Quick Cut editor screen.",
 ) {
     compatibleWith(snapchatBuild)
     execute {
-        resourceXml("res/PL2.xml").use { layout ->
-            val root = layout.root
-            require(root.tag == "androidx.constraintlayout.widget.ConstraintLayout") {
-                "Quick Cut has an unexpected root layout."
-            }
-            val containers = root.children
-            val matches = containers.withIndex().filter { (_, node) ->
-                node.tag == "FrameLayout" && node.children.singleOrNull()
-                    ?.attribute("android:text") == "@string/quick_cut_get_lens_plus"
-            }
-            require(matches.size == 1) {
-                "Expected exactly one Quick Cut Lens+ offer; found ${matches.size}."
-            }
-            val index = matches.single().index
-            val offer = containers[index]
-            // Keep the original view and ID for the editor. Runtime visibility changes
-            // to the offer cannot make it visible inside a hidden parent.
-            val hidden = root.insertChild(index, root.tag) {
-                setAttribute("android:layout_width", "wrap_content")
-                setAttribute("android:layout_height", "wrap_content")
-                setAttribute("android:visibility", "gone")
-            }
-            hidden.appendCopy(offer)
-            offer.remove()
-        }
-        // Only the layout is changed. Preserve the current binary resource table
-        // instead of letting a resource-only rebuild rename obfuscated entries.
-        // If the OLED patch runs first, keep its already-modified table intact.
-        val table = resourceFile("resources.arsc")
-        table.writeBytes(table.readBytes())
+        val layout = get("res/PL2.xml")
+        layout.writeBytes(hideQuickCutOffer(layout.readBytes()))
     }
 }
