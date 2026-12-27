@@ -1,3 +1,9 @@
+## [1.0.0-dev.3](https://github.com/siddharthagautam/gautam-patches/compare/v1.0.0-dev.2...v1.0.0-dev.3) (2026-12-27)
+
+### ✨ New Features
+
+* add Vaporgram patches and in-app Prism settings ([fc4f2e1](https://github.com/siddharthagautam/gautam-patches/commit/fc4f2e1637c775a9daff9d2638638b4050a6ab62))
+
 ## [1.0.0-dev.2](https://github.com/siddharthagautam/gautam-patches/compare/v1.0.0-dev.1...v1.0.0-dev.2) (2026-12-09)
 
 ### ✨ New Features

@@ -1,7 +1,81 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0-dev.2",
+  "version": "1.0.0-dev.3",
   "patches": [
+    {
+      "name": "Choose startup tab",
+      "description": "Open Photo, Video or GIF on a fresh launch. Restored sessions keep their selected tab.",
+      "default": false,
+      "category": null,
+      "dependencies": [
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "startupTab",
+          "title": "Startup tab",
+          "description": null,
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Video",
+          "values": {
+            "Photo": "Photo",
+            "Video": "Video",
+            "GIF": "GIF"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Disable publisher first-party ID",
+      "description": "Ask Google Mobile Ads to disable its publisher ID after initialization. Other identifiers are unchanged.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
     {
       "name": "Hide banner ads",
       "description": "Hides and collapses banner ads on the home and scan-result screens.",
@@ -22,6 +96,37 @@
               "versionCodes": null,
               "isExperimental": false,
               "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide share reminder",
+      "description": "Give the saved preview more space by hiding the yellow hashtag reminder.",
+      "default": false,
+      "category": null,
+      "dependencies": [
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
               "description": null
             }
           ]
@@ -96,6 +201,233 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "Prism settings",
+      "description": "Change the startup tab, wallpaper and share screen controls from Vaporgram Settings.",
+      "default": true,
+      "category": null,
+      "dependencies": [
+        "Patch",
+        "Patch",
+        "Patch",
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Remove automatic rating popup",
+      "description": "Keep the share screen open without scheduling the rating request.",
+      "default": true,
+      "category": null,
+      "dependencies": [
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip GIF and artwork export interstitials",
+      "description": "Continue directly after saving GIFs and artwork.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip app-open ads",
+      "description": "Prevent Vaporgram from preloading a fullscreen ad for launch or return to the app.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip creation tool completion interstitials",
+      "description": "Keep the existing completion actions for frame creation, sticker effects and background removal.",
+      "default": false,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Skip photo and video export interstitials",
+      "description": "Use the built-in no-ad continuation after saving photos and videos.",
+      "default": true,
+      "category": null,
+      "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Solid home background",
+      "description": "Replace the randomized home GIF with a solid color. Editor previews remain animated.",
+      "default": false,
+      "category": null,
+      "dependencies": [
+        "Patch"
+      ],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "homeColor",
+          "title": "Home color",
+          "description": null,
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "Twilight",
+          "values": {
+            "Twilight": "Twilight",
+            "Midnight": "Midnight",
+            "Teal": "Teal",
+            "Plum": "Plum"
+          }
+        }
+      ]
     }
   ]
 }

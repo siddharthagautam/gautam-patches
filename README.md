@@ -11,7 +11,31 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 ## Available patches
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0-dev.2](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.0.0-dev.2)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;3 patches total
+> **[v1.0.0-dev.3](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.0.0-dev.3)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;13 patches total
+<details open>
+<summary>📦 Vaporgram Photo & Video Editor&nbsp;&nbsp;•&nbsp;&nbsp;10 patches</summary>
+<br>
+
+**🎯 Supported versions:**
+
+| 9.0.7-major |
+| :---: |
+
+| 💊&nbsp;Patch | 📜&nbsp;Description | ⚙️&nbsp;Options |
+|----------|----------------|-----------|
+| [Choose startup tab](#choose-startup-tab) | Open Photo, Video or GIF on a fresh launch. Restored sessions keep their selected tab. | • Startup tab |
+| [Disable publisher first-party ID](#disable-publisher-first-party-id) | Ask Google Mobile Ads to disable its publisher ID after initialization. Other identifiers are unchanged. |  |
+| [Hide share reminder](#hide-share-reminder) | Give the saved preview more space by hiding the yellow hashtag reminder. |  |
+| [Prism settings](#prism-settings) | Change the startup tab, wallpaper and share screen controls from Vaporgram Settings. |  |
+| [Remove automatic rating popup](#remove-automatic-rating-popup) | Keep the share screen open without scheduling the rating request. |  |
+| [Skip GIF and artwork export interstitials](#skip-gif-and-artwork-export-interstitials) | Continue directly after saving GIFs and artwork. |  |
+| [Skip app-open ads](#skip-app-open-ads) | Prevent Vaporgram from preloading a fullscreen ad for launch or return to the app. |  |
+| [Skip creation tool completion interstitials](#skip-creation-tool-completion-interstitials) | Keep the existing completion actions for frame creation, sticker effects and background removal. |  |
+| [Skip photo and video export interstitials](#skip-photo-and-video-export-interstitials) | Use the built-in no-ad continuation after saving photos and videos. |  |
+| [Solid home background](#solid-home-background) | Replace the randomized home GIF with a solid color. Editor previews remain animated. | • Home color |
+
+</details>
+
 <details open>
 <summary>📦 QR Scanner&nbsp;&nbsp;•&nbsp;&nbsp;1 patch</summary>
 <br>
