@@ -54,6 +54,14 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 - [ ] Actual APK preflight / Morphe Manager / device tests blocked: no original APK, ADB or Android build-tools on this execution host. Synthetic tests do not verify real APK compatibility or account safety.
 - [ ] Obtain verified APK and authorized test environment before implementing unverified Snapchat resource changes. No stable publication until explicit owner approval and release gate passes.
 
+## Snapchat appearance implementation (2026-12-27)
+- [x] Existing OLED patch now offers selectable OLED black (unchanged default), Graphite, Midnight blue and Deep slate presets through the same Morphe option API already used in this repository. The same three offsets, expected original bytes, exact resource SHA-256, original signer and target version are retained. Added explicit bounds checking; no resource writes until all checks pass.
+- [x] Existing Quick Cut offer patch now requires exactly one matching dedicated promotional container rather than selecting the first match. Zero or multiple matches fail closed before layout edits.
+- [ ] Confirm compilation for these revisions: [OLED CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135213379), [Quick Cut CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135234799).
+- [ ] Verify each preset against the original APK, byte-for-byte differences at the three offsets only, alpha preserved, and verify visual contrast, light/dark transitions and Quick Cut controls on device. No original APK or ADB connection was available here; no runtime compatibility claim.
+- [ ] Investigate additional local ad/promotion placements and safe local draft conveniences after real APK inspection. No receipt/typing/capture notification suppression or ban-evasion implementation.
+- Do not manually modify release metadata / tags; generate patch list when a verified release is approved.
+
 ## Release gate
 - [ ] Build/CI passes on review branch.
 - [ ] Test APK patching passes with exact supported version.
