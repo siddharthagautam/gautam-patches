@@ -62,9 +62,15 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 - [ ] Investigate additional local ad/promotion placements and safe local draft conveniences after real APK inspection. No receipt/typing/capture notification suppression or ban-evasion implementation.
 - Do not manually modify release metadata / tags; generate patch list when a verified release is approved.
 
+## Morphe catalog and release approval (2026-12-27)
+- [x] Owner provided screenshots showing Gautam correctly listed in Morphe's public catalog for Snapchat (2 patches, 14.35.1.0) and Vaporgram (11 patches, 9.0.7-major).
+- [x] Owner approved release after the development update. Record approval for the current scope, but do not claim runtime verification that has not occurred.
+- [ ] Publish a dev-channel prerelease for installation testing through Morphe Manager; keep `main` and the stable catalog release unchanged until APK and device tests pass.
+- [ ] Verify prerelease metadata and that all existing non-Snapchat entries remain intact.
+
 ## Release gate
 - [ ] Build/CI passes on review branch.
 - [ ] Test APK patching passes with exact supported version.
 - [ ] Device smoke tests documented.
 - [ ] All non-Snapchat patches unchanged and verified.
-- [ ] User explicitly approves stable release.
+- [x] User explicitly approved stable release on 2026-12-27; release remains conditional on passing the other gates.
