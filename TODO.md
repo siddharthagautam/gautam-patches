@@ -68,6 +68,16 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 - [x] Published [v1.2.0-dev.1](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.1) via [PR #15](https://github.com/siddharthagautam/gautam-patches/pull/15) and [successful release CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135725436). `main` remains at v1.1.0.
 - [x] Verified generated dev patch list: 14 total; both Snapchat patches retain 14.35.1.0 (332472), OLED shows all four choices, and all 12 non-Snapchat metadata entries are identical to stable v1.1.0. APK patching and device tests remain pending.
 
+## On-device test handoff — v1.2.0-dev.1
+The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) is held as a draft to avoid accidental release while the device is unavailable. Owner approval is already recorded; this is a technical gate, not a request for duplicate approval.
+
+1. On the ADB host, confirm the authorized device is available (`adb devices -l`). Do not post serials or private account data in public issues.
+2. Use a legitimately obtained **standalone original Snapchat 14.35.1.0 (332472) APK**. Run `python3 tools/snapchat_preflight.py /path/to/original.apk` with Android SDK build-tools installed. Stop if package, version, signer or resource hash differs.
+3. In Morphe Manager, enable pre-release patches for Gautam and verify the bundle displays **1.2.0-dev.1**. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
+4. Patch copies with each feature independently and both together. Verify patch logs show success; inspect output resources for expected edits only. Test OLED black (default), Graphite, Midnight blue, and Deep slate separately; alpha must stay opaque and light mode unaffected.
+5. On a controlled device/setup with no valuable account at risk, verify startup, theme switching, camera UI, Quick Cut entry/exit and editor controls. Confirm Lens+ offer is hidden only on its dedicated screen; no entitlement or security behavior is changed. If required login or security checks fail, stop.
+6. Record device OS version, manager version, input APK SHA-256, patch bundle version, selected options, patch log summary, pass/fail, and sanitized screenshots if useful. Never include private messages, credentials, or tokens. Compare against the original app where practicable. Keep the stable version until all required checks pass.
+
 ## Release gate
 - [x] Both Snapchat changes passed compilation and prerelease CI.
 - [ ] Test APK patching passes with exact supported version.
