@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-27T20:51:40",
-  "description": "## [1.2.0-dev.3](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* **snapchat:** patch exact Quick Cut binary layout without decoding resources ([badbdcf](https://github.com/siddharthagautam/gautam-patches/commit/badbdcfe13b18ba65352f4869069c8d34cde5ef8))",
-  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.3/patches-1.2.0-dev.3.mpp",
+  "created_at": "2026-12-27T20:54:54",
+  "description": "## [1.2.0-dev.4](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.3...v1.2.0-dev.4) (2026-12-27)\n\n### 🐛 Bug Fixes\n\n* **snapchat:** restore working Quick Cut XML patch after raw access fails ([8619300](https://github.com/siddharthagautam/gautam-patches/commit/8619300fdaa4337687cf66b3a8d040f9d5a08271))",
+  "download_url": "https://github.com/siddharthagautam/gautam-patches/releases/download/v1.2.0-dev.4/patches-1.2.0-dev.4.mpp",
   "signature_download_url": "",
-  "version": "1.2.0-dev.3"
+  "version": "1.2.0-dev.4"
 }

@@ -1,3 +1,9 @@
+## [1.2.0-dev.4](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.3...v1.2.0-dev.4) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* **snapchat:** restore working Quick Cut XML patch after raw access fails ([8619300](https://github.com/siddharthagautam/gautam-patches/commit/8619300fdaa4337687cf66b3a8d040f9d5a08271))
+
 ## [1.2.0-dev.3](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.2...v1.2.0-dev.3) (2026-12-27)
 
 ### 🐛 Bug Fixes
