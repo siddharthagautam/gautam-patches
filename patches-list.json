@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.0.0",
+  "version": "1.1.0-dev.1",
   "patches": [
     {
       "name": "Choose startup tab",
@@ -53,6 +53,37 @@
       "default": false,
       "category": null,
       "dependencies": [],
+      "compatiblePackages": [
+        {
+          "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",
+          "name": "Vaporgram Photo & Video Editor",
+          "description": null,
+          "apkFileType": "APKS",
+          "appIconColor": "#8544AB",
+          "signatures": null,
+          "targets": [
+            {
+              "version": "9.0.7-major",
+              "versionCodes": {
+                "ARM64_V8A": 200
+              },
+              "isExperimental": false,
+              "minSdk": 32,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide AD-marked effects and frames",
+      "description": "Collapse the entire thumbnail for ad-supported items. Does not unlock them.",
+      "default": true,
+      "category": null,
+      "dependencies": [
+        "Patch"
+      ],
       "compatiblePackages": [
         {
           "packageName": "maa.vaporwave_editor_glitch_vhs_trippy",

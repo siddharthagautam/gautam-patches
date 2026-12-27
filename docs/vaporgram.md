@@ -1,9 +1,10 @@
 # Vaporgram and Prism settings
 
-These ten patches target Vaporgram 9.0.7-major (200).
+These eleven patches target Vaporgram 9.0.7-major (200).
 
 | Patch | Default | Scope |
 |---|---|---|
+| Hide AD-marked effects and frames | On | Collapse marked thumbnails and restore free items when the view is reused. |
 | Prism settings | On | Add a local menu at the top of Vaporgram Settings. |
 | Remove automatic rating popup | On | Stops the delayed rating sheet after export without marking the app as rated. |
 | Hide share reminder | Off | Removes the yellow hashtag message above the preview and keeps the Share button. |
@@ -15,7 +16,9 @@ These ten patches target Vaporgram 9.0.7-major (200).
 | Skip creation tool completion interstitials | Off | Follows the no-ad completion paths for frame creation, sticker effects and background removal. |
 | Disable publisher first-party ID | Off | Requests the Google Mobile Ads publisher ID opt-out after SDK initialization. |
 
-AD-labeled selections and rewarded flows retain their existing logic. The privacy option does not remove Android advertising permissions, disable network access or guarantee that all telemetry stops. See [testing](#testing) for the CLI command to enable all ten.
+**What happens to AD items?** Starting in 1.1.0, the filter hides the entire marked item by default. Deselect **Hide AD-marked effects and frames** to show those choices again. It does not unlock that item, change its selection callback or alter purchases. To suppress all verified non-rewarded placements, enable all four Skip patches as well as the filter.
+
+The privacy option does not remove Android advertising permissions, disable network access or guarantee that all telemetry stops. See [testing](#testing) for the CLI command to enable all eleven.
 
 ## Customize the interface
 
@@ -55,4 +58,14 @@ Check the current process with `adb -s SERIAL shell pidof maa.vaporwave_editor_g
 - The build produced the settings extension and main MPP. Desktop 2.8.0 applied all ten patches together and each separately. The default-only offline run applied Prism settings, rating suppression and photo/video export suppression. Six DEX files and the signed APK passed SDK verification without new hierarchy errors.
 - On the API 37 ARM64 phone, open Settings → Prism settings. Change all choices and cancel, then reopen to confirm no change. Save GIF and Midnight, return home and cold-start. The saved choices persisted across the testing break. All three tabs and all five wallpaper selections were exercised. Restore patch defaults followed by Save and a cold start returned the test build to Video, Twilight and both hide switches enabled.
 - With the same installed APK, test both switches off, each one on separately, then both on. After each GIF export wait for the preview animation and delayed rating request. The dialog and reminder matched all four combinations. The four 480×480 GIFs decoded in FFmpeg. No ratings or shares were submitted. The SDK reported publisher ID opt-out acceptance. No app crash or ANR appeared in the inspected logs.
-- The installed APK hash matched the signed test output. This was a single-device UI test. Photo, video and artwork exports were last exercised in 0.4.0. Non-English UI, foldables and repository-based installation remain unverified.
+- The installed APK hash matched the signed test output. This was a single-device UI test. Photo, video and artwork exports were last exercised in 0.4.0. Non-English UI and foldables remain unverified.
+
+## GitHub source verification
+
+Morphe Manager 2.12.0 loaded the Gautam source at 1.0.0-dev.3 with 13 patches across three apps. It recommended Vaporgram 9.0.7-major (200) and applied all ten Vaporgram patches to the original split archive without patch warnings. No universal patches were selected. Android confirmed a fresh Manager installation. The app launched and opened the photo editor. The six DEX files matched the standalone test build by SHA-256. The full export matrix was not repeated on the Manager installation.
+
+Back up your projects before switching between Desktop and Manager. Different signing keys can require a fresh installation and erase local data.
+
+## Filter test on the 1.1.0 candidate
+
+With Manager 2.12.0 and 1.1.0-local.1, all eleven Vaporgram patches were selected. The six installed DEX files matched the Desktop build. In the photo editor, Illusion previously had an AD badge between Noise and Line. With the filter, Line directly followed Noise. The list remained contiguous when scrolling away and back. Line opened a strength preview. The frame strip scrolled without visible badges or gaps. Previews were cancelled without saving. Video and GIF editors were not retested on this build. Dynamically served ads or future catalog entries may differ.
