@@ -78,5 +78,37 @@ class OutputVerificationTests(unittest.TestCase):
         self.assertFalse(signature_entry("assets/test.RSA"))
 
 
+class ManifestVerificationTests(unittest.TestCase):
+    def setUp(self):
+        self.entry = node("uses-permission", {"0x01010003": '"android.permission.ACCESS_MEDIA_LOCATION"'})
+        self.camera = node("uses-permission", {"0x01010003": '"android.permission.CAMERA"'})
+        self.source = node("manifest", children=[self.entry, self.camera])
+        self.expected = node("manifest", children=[self.camera])
+
+    def test_only_requested_removal(self):
+        verifier.check_manifest(self.source, self.expected, ["media-location"])
+
+    def test_unrelated_removal(self):
+        with self.assertRaises(ValueError):
+            verifier.check_manifest(self.source, node("manifest"), ["media-location"])
+
+    def test_duplicate_input(self):
+        self.source["children"].append(self.entry)
+        with self.assertRaises(ValueError):
+            verifier.check_manifest(self.source, self.expected, ["media-location"])
+
+    def test_unapplied_selection(self):
+        with self.assertRaises(ValueError):
+            verifier.check_manifest(self.source, self.source, ["media-location"])
+
+    def test_missing_share_targets(self):
+        with self.assertRaises(ValueError):
+            verifier.check_manifest(self.source, self.source, ["direct-share"])
+
+    def test_namespace_does_not_nest_siblings(self):
+        root = parse_tree("E: manifest\n  E: meta-data\n  N: android=uri\n    E: application")
+        self.assertEqual([n["tag"] for n in root["children"]], ["meta-data", "application"])
+
+
 if __name__ == "__main__":
     unittest.main()
