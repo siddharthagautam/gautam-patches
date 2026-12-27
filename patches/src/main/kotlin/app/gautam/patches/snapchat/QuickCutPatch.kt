@@ -2,6 +2,7 @@ package app.gautam.patches.snapchat
 
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
+import app.morphe.patcher.patch.resourceFile
 
 @Suppress("unused")
 val hideQuickCutLensOffer = patch(
@@ -35,5 +36,10 @@ val hideQuickCutLensOffer = patch(
             hidden.appendCopy(offer)
             offer.remove()
         }
+        // Only the layout is changed. Preserve the current binary resource table
+        // instead of letting a resource-only rebuild rename obfuscated entries.
+        // If the OLED patch runs first, keep its already-modified table intact.
+        val table = resourceFile("resources.arsc")
+        table.writeBytes(table.readBytes())
     }
 }
