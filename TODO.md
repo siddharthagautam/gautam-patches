@@ -65,12 +65,12 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 ## Morphe catalog and release approval (2026-12-27)
 - [x] Owner provided screenshots showing Gautam correctly listed in Morphe's public catalog for Snapchat (2 patches, 14.35.1.0) and Vaporgram (11 patches, 9.0.7-major).
 - [x] Owner approved release after the development update. Record approval for the current scope, but do not claim runtime verification that has not occurred.
-- [ ] Publish a dev-channel prerelease for installation testing through Morphe Manager; keep `main` and the stable catalog release unchanged until APK and device tests pass.
-- [ ] Verify prerelease metadata and that all existing non-Snapchat entries remain intact.
+- [x] Published [v1.2.0-dev.1](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.1) via [PR #15](https://github.com/siddharthagautam/gautam-patches/pull/15) and [successful release CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135725436). `main` remains at v1.1.0.
+- [x] Verified generated dev patch list: 14 total; both Snapchat patches retain 14.35.1.0 (332472), OLED shows all four choices, and all 12 non-Snapchat metadata entries are identical to stable v1.1.0. APK patching and device tests remain pending.
 
 ## Release gate
-- [ ] Build/CI passes on review branch.
+- [x] Both Snapchat changes passed compilation and prerelease CI.
 - [ ] Test APK patching passes with exact supported version.
 - [ ] Device smoke tests documented.
-- [ ] All non-Snapchat patches unchanged and verified.
+- [x] Non-Snapchat source code and generated metadata verified unchanged; full bundle compiled. Runtime regression tests remain pending.
 - [x] User explicitly approved stable release on 2026-12-27; release remains conditional on passing the other gates.
