@@ -119,7 +119,7 @@ def signature_entry(name):
                                  or leaf.upper().endswith((".SF", ".RSA", ".DSA", ".EC")))
 
 
-def check_archives(original, patched, color, quick_cut, accent=None, privacy=()):
+def check_archives(original, patched, color, quick_cut, accent=None, privacy=(), feed_ads=False):
     check_resources(original)
     with ZipFile(original) as src, ZipFile(patched) as dst:
         source = {x.filename: x for x in src.infolist()}
@@ -131,9 +131,14 @@ def check_archives(original, patched, color, quick_cut, accent=None, privacy=())
             allowed.add("AndroidManifest.xml")
         if quick_cut:
             allowed.add(QUICK_CUT)
+        extra = set()
+        if feed_ads:
+            allowed |= {name for name in source if re.fullmatch(r"classes(?:\d+)?\.dex", name)}
+            allowed |= {"assets/dexopt/baseline.prof", "assets/dexopt/baseline.profm"}
+            extra = {"classes12.dex", "assets/art-profile/baseline.prof"}
         if (source.keys() - target.keys()) - {k for k in source if signature_entry(k)}:
             raise ValueError("Unexpected removed APK entries")
-        if target.keys() - source.keys():
+        if (target.keys() - source.keys()) - extra:
             raise ValueError("Unexpected added APK entries")
         for name in (source.keys() & target.keys()) - allowed:
             if (source[name].CRC, source[name].file_size) != (target[name].CRC, target[name].file_size):
@@ -210,10 +215,11 @@ def main(argv=None):
     parser.add_argument("--accent", choices=ACCENTS)
     parser.add_argument("--quick-cut", action="store_true")
     parser.add_argument("--privacy", choices=PRIVACY, action="append", default=[])
+    parser.add_argument("--feed-ads", action="store_true", help="Verify non-DEX resources only. Run VerifyFeedAds.java separately.")
     parser.add_argument("--aapt", default=shutil.which("aapt2"))
     args = parser.parse_args(argv)
     try:
-        if not (args.color or args.accent or args.quick_cut or args.privacy):
+        if not (args.color or args.accent or args.quick_cut or args.privacy or args.feed_ads):
             raise ValueError("Specify at least one applied patch")
         if not args.aapt:
             raise ValueError("aapt2 is required")
@@ -224,11 +230,13 @@ def main(argv=None):
             check_manifest(parse_tree(dump_xml(args.aapt, args.original, "AndroidManifest.xml")),
                            parse_tree(dump_xml(args.aapt, args.patched, "AndroidManifest.xml")),
                            args.privacy)
-        check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent, args.privacy)
+        check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent, args.privacy, args.feed_ads)
     except (OSError, ValueError, BadZipFile, subprocess.SubprocessError) as exc:
         print(f"OUTPUT VERIFICATION FAILED: {exc}", file=sys.stderr)
         return 1
     print("OUTPUT VERIFIED: expected resources and manifest; unrelated payloads unchanged.")
+    if args.feed_ads:
+        print("Feed-ad DEX/profile changes require separate bytecode verification.")
     print("Runtime behavior and account safety are not verified.")
     return 0
 

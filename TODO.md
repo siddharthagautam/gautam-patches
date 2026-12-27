@@ -73,7 +73,7 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 1. On the ADB host, confirm the authorized device is available (`adb devices -l`). Do not post serials or private account data in public issues.
 2. Use a legitimately obtained **standalone original Snapchat 14.35.1.0 (332472) APK**. Run `python3 tools/snapchat_preflight.py /path/to/original.apk` with Android SDK build-tools installed. Stop if package, version, signer or resource hash differs.
-3. In Morphe Manager, enable pre-release patches for Gautam and select **v1.2.0-dev.6** and select all nine Snapchat patches to reproduce the phone test; patch only, do not install yet. Quick Cut-only still fails the resource preservation gate. Do not use dev.3. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
+3. In Morphe Manager, enable pre-release patches for Gautam and select **v1.2.0-dev.7** and select all ten Snapchat patches to reproduce the phone test; patch only, do not install yet. Quick Cut standalone preservation passes in dev.7. Do not use dev.3. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
 4. Patch copies with each feature independently and both together. Verify patch logs show success; inspect output resources for expected edits only. Test OLED black (default), Graphite, Midnight blue, and Deep slate separately; alpha must stay opaque and light mode unaffected.
 5. On a controlled device/setup with no valuable account at risk, verify startup, theme switching, camera UI, Quick Cut entry/exit and editor controls. Confirm Lens+ offer is hidden only on its dedicated screen; no entitlement or security behavior is changed. If required login or security checks fail, stop.
 6. Record device OS version, manager version, input APK SHA-256, patch bundle version, selected options, patch log summary, pass/fail, and sanitized screenshots if useful. Never include private messages, credentials, or tokens. Compare against the original app where practicable. Keep the stable version until all required checks pass.
@@ -110,8 +110,8 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 | Feature | Status for Snapchat 14.35.1.0 |
 | --- | --- |
-| Remove Stories ads | Open. No verified placement target. |
-| Remove Spotlight ads | Open. No verified placement target. |
+| Remove Stories ads | Experimental fixed-slot patch; runtime coverage unverified. |
+| Remove Spotlight ads | Experimental fixed-slot feed patch; runtime coverage unverified. |
 | Remove Chat ads | Open. Keep ad choices and sponsorship disclosures accessible. |
 | AMOLED theme | Partial. Three native dark backgrounds, with OLED black and three alternatives. |
 | Custom accents | Optional Sky, Mint, Lavender and Peach for enabled native accent buttons. Choose in Morphe before patching. Other controls may use separate styles. |
@@ -130,7 +130,7 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 - [x] [Release CI passed](https://github.com/siddharthagautam/gautam-patches/actions/runs/52171214367). Verified bundle SHA-256 `b9a1e1ab2de08689d84312c280f07af497a6195a2ff71ec354a97d4389de7002`. 15 entries, 3 Snapchat, all 12 other entries unchanged from dev.4.
 - [x] 21 Python tests passed. Seven unsigned Morphe Desktop APK comparisons passed on 14.35.1.0. Sky, Mint, Lavender and Peach separately, Deep slate alone, Mint with Midnight blue and Quick Cut, and OLED black with Quick Cut and default yellow. Example verification flags for all three are `--accent Mint --color "Midnight blue" --quick-cut`.
-- [ ] The dev.6 phone test includes the dev.5 accent patch. Inspect actual button appearance on a controlled device. Quick Cut alone remains unresolved. Stable release held.
+- [ ] The dev.6 phone test includes the dev.5 accent patch. Inspect actual button appearance on a controlled device. Quick Cut standalone preservation subsequently passed in dev.7. Stable release held.
 
 ### [v1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.6) — six new optional controls
 
@@ -154,4 +154,13 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 - [x] Owner's Manager 2.13.0 log on Android 17 / API 37, patcher 2.9.2, confirms all nine Snapchat patches succeeded on standalone 14.35.1.0 (211,453,943 bytes). Signing succeeded in 122 ms. Total time 1.935 s, signed size 173,674,587 bytes. Color choices were not logged.
 - [x] Desktop reproduction with all nine patches, default colors and `--striplibs=arm64-v8a --unsigned` matched the phone's archive counts (11,578 reused, 3 rebuilt, 21 stripped). Only 21 non-ARM64 libraries were removed relative to the verified all-architecture desktop output. All 11,581 retained payloads matched byte for byte between desktop builds. The signed phone APK was not independently inspected.
-- [ ] Runtime checks and standalone resource-table preservation remain open. Keep stable on hold.
+- [ ] Runtime checks remain open. Standalone resource preservation subsequently passed in dev.7 (see below). Keep stable on hold.
+
+
+## [v1.2.0-dev.7](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.7) — standalone preservation and experimental feed ad reduction
+
+- [x] [CI passed](https://github.com/siddharthagautam/gautam-patches/actions/runs/52173329222). Bundle SHA-256 `440cd03a4cf0930b645bc7abf53ca602937f11d63611ad3e2cfe3c01fbe17c07`. Ten Snapchat patches and all 12 other records unchanged versus stable v1.1.0.
+- [x] Fixed broad table rewriting in standalone Quick Cut and each of the six manifest controls. A hidden dependency finalizes after all patches: when the table hash equals the original, change one opaque color value's type from Android RGB8 (0x1d) to ARGB8 (0x1c), keeping all four identical color bytes. This makes Morphe carry the table through its raw-resource output path. If a palette patch has already modified the table, no encoding change is needed. The original table is preserved apart from precisely this one type byte; the aapt2 resource dump of the actual Quick Cut output is identical to the original. This workaround is specific to the verified APK/patcher behavior and should be revisited if upstream fixes its table encoder.
+- [x] Added optional **Reduce fixed-slot feed ads**. ChapChap's [ad-gate implementation](https://github.com/AP-Dro1d/ChapChap/blob/main/patches/src/main/kotlin/fr/josselinonduty/snapchat/ads/DisableAdsPatch.kt) provided a search lead; independent APK inspection located two calls in the fixed-slot insertion method marked `FixedSlotAdInsertionDataSourceV2` and `SPOTLIGHT_FEED`. The Gautam patch keeps shared gate evaluation and changes only these two local consumer results to false, selecting the existing no-ad branch. No upstream hooks, telemetry blocking, native Chat request callback or server-response modifications are included. Exact class, method, signature, anchors, call indices and result registers are guarded. Other placements may remain. No guarantee of Stories, Spotlight or Chat removal in actual use.
+- [x] 29 fixture tests passed. Eleven actual Morphe Desktop APK comparisons passed: Quick Cut alone, six manifest patches individually, all six without palette, all nine prior patches, feed ads alone, all ten combined. The last two also passed DEX comparison with `tools/VerifyFeedAds.java` (93,821 classes, 378,842 implemented methods, exactly one intended method changed by two instructions, no other differences in the compared instruction sequences and operands). Branch destinations checked in the modified method. Baseline profiles and DEX packing may change as expected; the verifier is not an exhaustive comparison of all DEX metadata or runtime behavior. Run the Python verifier with `--feed-ads` together with the relevant resource flags, then `java -Xmx3g -cp morphe-desktop.jar tools/VerifyFeedAds.java original.apk patched.apk`.
+- [ ] Remaining: dev.7 Morphe Manager patch-only test, launch and actual Stories/Spotlight feed behavior, Chat ad investigation (native request callback found, no change implemented), UI/accessibility smoke tests, and owner approval for stable promotion after verification. No account security or entitlement bypass, no phone install. Main remains unchanged.
