@@ -44,6 +44,16 @@ Updated: 2026-12-27
 ### Outside current approved scope
 ChapChap advertises ghost read receipts, screenshot detection/notification suppression, presence changes, signature spoofing, security-check modifications, paid feature unlocking, and automation. Read/screenshot signals are visible to conversation participants and changing them is not a cosmetic toggle; do not port these as part of the current UI-only effort. Do not bypass authentication, account security, paid entitlements or server restrictions. No claim that ChapChap features work on Gautam's target. Do not use a personal account to test unauthorized modifications.
 
+## Follow-up: private chat behavior and verification (2026-12-27)
+- Owner requested invisible reads, suppression of screenshot notifications, and hiding typing indicators, with no account or device ban.
+- [x] Checked [Snapchat's third-party app policy](https://help.snapchat.com/hc/en-gb/articles/7012343686932-Can-I-use-third-party-apps-or-plug-ins-with-Snapchat) and [account lock guidance](https://help.snapchat.com/hc/en-us/articles/7012315286164-My-Snapchat-account-is-locked). No verified no-ban modification exists; unauthorized tweaks can trigger locks, and associated devices may also be banned.
+- [x] Official [Chat Preview notifications](https://help.snapchat.com/hc/en-gb/articles/48712730905748-How-do-Notifications-with-Chat-Preview-work) do not mark a message as opened when the preview is read. This is a limited alternative, not an invisible full-chat read. Drafting locally outside the conversation is a possible typing-privacy convenience without altering outgoing indicators.
+- [ ] No implementation of sender-facing receipt, screenshot or typing-signal suppression under the no-ban / no-security-bypass constraints. No signature spoofing, integrity-check bypass, or detection evasion.
+- [x] Added read-only `tools/snapchat_preflight.py`. It verifies package/version using Android build-tools, original signer, exact resource-table hash and expected color offsets, and required layout entry. It does not install, patch, or alter APKs. Run on the ADB host: `python3 tools/snapchat_preflight.py /path/to/original.apk` (requires aapt/aapt2 and apksigner; explicit paths supported).
+- [x] Added `tools/test_snapchat_preflight.py`. Local fixture tests: 11 passed (`python3 -m unittest discover -s tools -p 'test_snapchat_preflight.py' -v`).
+- [ ] Actual APK preflight / Morphe Manager / device tests blocked: no original APK, ADB or Android build-tools on this execution host. Synthetic tests do not verify real APK compatibility or account safety.
+- [ ] Obtain verified APK and authorized test environment before implementing unverified Snapchat resource changes. No stable publication until explicit owner approval and release gate passes.
+
 ## Release gate
 - [ ] Build/CI passes on review branch.
 - [ ] Test APK patching passes with exact supported version.
