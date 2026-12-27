@@ -6,6 +6,8 @@ Community-maintained patches for Android apps, built for [Morphe](https://github
 
 https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 
+[Vaporgram setup, Prism settings and device tests](docs/vaporgram.md)
+
 ## Available patches
 
 <!-- PATCHES_START EXPANDED -->
@@ -45,7 +47,7 @@ https://morphe.software/add-source?github=siddharthagautam/gautam-patches
 
 ## Building locally
 
-1. Configure the GitHub Packages credentials required by Morphe.
+1. Set up JDK 21, Android SDK Platform 37 and Build Tools 36.0.0.
 2. Run `./gradlew buildAndroid`.
 3. Find the generated bundle at `patches/build/libs/patches-*.mpp`.
 4. Apply it to the original supported APK using Morphe Desktop.

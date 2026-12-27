@@ -1,7 +1,7 @@
 extension {
-    name = "extensions/extension.mpe"
+    name = "extensions/prism.mpe"
 }
 
 android {
-    namespace = "app.template.extension"
+    namespace = "community.prism.extension"
 }
