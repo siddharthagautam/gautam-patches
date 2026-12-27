@@ -68,12 +68,12 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 - [x] Published [v1.2.0-dev.1](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.1) via [PR #15](https://github.com/siddharthagautam/gautam-patches/pull/15) and [successful release CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135725436). `main` remains at v1.1.0.
 - [x] Verified generated dev patch list: 14 total; both Snapchat patches retain 14.35.1.0 (332472), OLED shows all four choices, and all 12 non-Snapchat metadata entries are identical to stable v1.1.0. APK patching subsequently tested as documented below; device tests pending.
 
-## On-device test handoff — after strict APK checks pass
+## On-device test checklist
 The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) is held as a draft to avoid accidental release while the device is unavailable. The original approval covers the earlier scope. Review the added accent feature before stable promotion.
 
 1. On the ADB host, confirm the authorized device is available (`adb devices -l`). Do not post serials or private account data in public issues.
 2. Use a legitimately obtained **standalone original Snapchat 14.35.1.0 (332472) APK**. Run `python3 tools/snapchat_preflight.py /path/to/original.apk` with Android SDK build-tools installed. Stop if package, version, signer or resource hash differs.
-3. In Morphe Manager, enable pre-release patches for Gautam and select **v1.2.0-dev.6** and initially enable both Snapchat patches with OLED black; patch only, do not install yet. Quick Cut-only still fails the resource preservation gate. Do not use dev.3. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
+3. In Morphe Manager, enable pre-release patches for Gautam and select **v1.2.0-dev.6** and select all nine Snapchat patches to reproduce the phone test; patch only, do not install yet. Quick Cut-only still fails the resource preservation gate. Do not use dev.3. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
 4. Patch copies with each feature independently and both together. Verify patch logs show success; inspect output resources for expected edits only. Test OLED black (default), Graphite, Midnight blue, and Deep slate separately; alpha must stay opaque and light mode unaffected.
 5. On a controlled device/setup with no valuable account at risk, verify startup, theme switching, camera UI, Quick Cut entry/exit and editor controls. Confirm Lens+ offer is hidden only on its dedicated screen; no entitlement or security behavior is changed. If required login or security checks fail, stop.
 6. Record device OS version, manager version, input APK SHA-256, patch bundle version, selected options, patch log summary, pass/fail, and sanitized screenshots if useful. Never include private messages, credentials, or tokens. Compare against the original app where practicable. Keep the stable version until all required checks pass.
@@ -130,7 +130,7 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 - [x] [Release CI passed](https://github.com/siddharthagautam/gautam-patches/actions/runs/52171214367). Verified bundle SHA-256 `b9a1e1ab2de08689d84312c280f07af497a6195a2ff71ec354a97d4389de7002`. 15 entries, 3 Snapchat, all 12 other entries unchanged from dev.4.
 - [x] 21 Python tests passed. Seven unsigned Morphe Desktop APK comparisons passed on 14.35.1.0. Sky, Mint, Lavender and Peach separately, Deep slate alone, Mint with Midnight blue and Quick Cut, and OLED black with Quick Cut and default yellow. Example verification flags for all three are `--accent Mint --color "Midnight blue" --quick-cut`.
-- [ ] Phone report covers dev.4 only. Verify dev.5 with three patches in Manager and inspect actual button appearance on a controlled device. Quick Cut alone remains unresolved. Stable release held.
+- [ ] The dev.6 phone test includes the dev.5 accent patch. Inspect actual button appearance on a controlled device. Quick Cut alone remains unresolved. Stable release held.
 
 ### [v1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.6) — six new optional controls
 
@@ -148,4 +148,10 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 - [x] 27 fixture tests passed. Use `tools/snapchat_verify_output.py` with repeatable `--privacy` flags for `ad-id`, `attribution`, `contacts`, `background-location`, `media-location`, and `direct-share`.
 - [x] Strict Morphe Desktop comparisons passed on original 14.35.1.0 for all nine together, each new control paired with OLED black, all six with OLED black, and default selection.
 - [ ] Each new control alone and the six together without a palette change passed exact manifest comparisons but failed strict resource-table preservation. All seven rebuilt tables matched the known dev.4 standalone Quick Cut rebuild byte-for-byte. Keep stable on hold.
-- [ ] Phone verification still covers dev.4 only. Test dev.6 in Manager before relying on any behavior. Use a controlled setup to check launch, permission denial handling, regular Android sharing, contact discovery, location sharing, and photo imports. No phone installation or account tests performed here.
+- [ ] Runtime behavior remains unverified. Use a controlled setup to check launch, permission denial handling, regular Android sharing, contact discovery, location sharing, and photo imports. No phone installation or account tests performed here.
+
+### dev.6 phone patching and ARM64 comparison
+
+- [x] Owner's Manager 2.13.0 log on Android 17 / API 37, patcher 2.9.2, confirms all nine Snapchat patches succeeded on standalone 14.35.1.0 (211,453,943 bytes). Signing succeeded in 122 ms. Total time 1.935 s, signed size 173,674,587 bytes. Color choices were not logged.
+- [x] Desktop reproduction with all nine patches, default colors and `--striplibs=arm64-v8a --unsigned` matched the phone's archive counts (11,578 reused, 3 rebuilt, 21 stripped). Only 21 non-ARM64 libraries were removed relative to the verified all-architecture desktop output. All 11,581 retained payloads matched byte for byte between desktop builds. The signed phone APK was not independently inspected.
+- [ ] Runtime checks and standalone resource-table preservation remain open. Keep stable on hold.
