@@ -1,3 +1,9 @@
+## [1.2.0-dev.2](https://github.com/siddharthagautam/gautam-patches/compare/v1.2.0-dev.1...v1.2.0-dev.2) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* preserve Snapchat resource table for Quick Cut-only patching ([3b8a58d](https://github.com/siddharthagautam/gautam-patches/commit/3b8a58db7f80db63157f08c8103fec947ef6b124))
+
 ## [1.2.0-dev.1](https://github.com/siddharthagautam/gautam-patches/compare/v1.1.0...v1.2.0-dev.1) (2026-12-27)
 
 ### 🐛 Bug Fixes
