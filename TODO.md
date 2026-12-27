@@ -73,7 +73,7 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 1. On the ADB host, confirm the authorized device is available (`adb devices -l`). Do not post serials or private account data in public issues.
 2. Use a legitimately obtained **standalone original Snapchat 14.35.1.0 (332472) APK**. Run `python3 tools/snapchat_preflight.py /path/to/original.apk` with Android SDK build-tools installed. Stop if package, version, signer or resource hash differs.
-3. In Morphe Manager, enable pre-release patches for Gautam and select **v1.2.0-dev.4** and initially enable both Snapchat patches with OLED black; patch only, do not install yet. Quick Cut-only still fails the resource preservation gate. Do not use dev.3. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
+3. In Morphe Manager, enable pre-release patches for Gautam and select **v1.2.0-dev.6** and initially enable both Snapchat patches with OLED black; patch only, do not install yet. Quick Cut-only still fails the resource preservation gate. Do not use dev.3. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
 4. Patch copies with each feature independently and both together. Verify patch logs show success; inspect output resources for expected edits only. Test OLED black (default), Graphite, Midnight blue, and Deep slate separately; alpha must stay opaque and light mode unaffected.
 5. On a controlled device/setup with no valuable account at risk, verify startup, theme switching, camera UI, Quick Cut entry/exit and editor controls. Confirm Lens+ offer is hidden only on its dedicated screen; no entitlement or security behavior is changed. If required login or security checks fail, stop.
 6. Record device OS version, manager version, input APK SHA-256, patch bundle version, selected options, patch log summary, pass/fail, and sanitized screenshots if useful. Never include private messages, credentials, or tokens. Compare against the original app where practicable. Keep the stable version until all required checks pass.
@@ -116,7 +116,7 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 | AMOLED theme | Partial. Three native dark backgrounds, with OLED black and three alternatives. |
 | Custom accents | Optional Sky, Mint, Lavender and Peach for enabled native accent buttons. Choose in Morphe before patching. Other controls may use separate styles. |
 | In-app patch settings | Open. Current settings are in Morphe. |
-| Hide unnecessary UI | Partial. Only the Quick Cut Lens+ offer. |
+| Hide unnecessary UI | Partial. Quick Cut Lens+ offer and Android Direct Share suggestions. |
 | Persistent drafts | Open. Limit future work to user-authored drafts with explicit retention and deletion controls. |
 | Quick replies | Open. Require manual send. |
 | Custom refresh rate | Open. No display mode requested by this bundle. |
@@ -131,3 +131,21 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 - [x] [Release CI passed](https://github.com/siddharthagautam/gautam-patches/actions/runs/52171214367). Verified bundle SHA-256 `b9a1e1ab2de08689d84312c280f07af497a6195a2ff71ec354a97d4389de7002`. 15 entries, 3 Snapchat, all 12 other entries unchanged from dev.4.
 - [x] 21 Python tests passed. Seven unsigned Morphe Desktop APK comparisons passed on 14.35.1.0. Sky, Mint, Lavender and Peach separately, Deep slate alone, Mint with Midnight blue and Quick Cut, and OLED black with Quick Cut and default yellow. Example verification flags for all three are `--accent Mint --color "Midnight blue" --quick-cut`.
 - [ ] Phone report covers dev.4 only. Verify dev.5 with three patches in Manager and inspect actual button appearance on a controlled device. Quick Cut alone remains unresolved. Stable release held.
+
+### [v1.2.0-dev.6](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.6) — six new optional controls
+
+[Release CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52172013817) succeeded. Bundle SHA-256 `aa8f105afaa3022c41f7b3d803a01e41edcd92719f6a1dcec89a925435223d24`. The catalog contains 9 Snapchat patches and all 12 non-Snapchat entries match stable v1.1.0. All six new controls default off.
+
+| Optional patch | Manifest effect | Trade-off to verify |
+| --- | --- | --- |
+| Remove advertising ID permissions | Google Play and Android AdServices advertising ID permissions removed | Other identifiers and feed ads may remain |
+| Remove AdServices attribution permission | Android attribution permission removed | Ads can still appear |
+| Remove address book permissions | Removes both read declarations, profile and write | Contact discovery and sync may stop working |
+| Remove background location permission | Preserves foreground permission declarations | Background Snap Map updates may be limited |
+| Remove media location permission | Removes shared media location metadata permission | Does not scrub geotags from files |
+| Hide Snapchat Direct Share suggestions | Removes 302 share-target metadata references and one legacy chooser entry, retaining ordinary share intent filters | Cached suggestions may remain |
+
+- [x] 27 fixture tests passed. Use `tools/snapchat_verify_output.py` with repeatable `--privacy` flags for `ad-id`, `attribution`, `contacts`, `background-location`, `media-location`, and `direct-share`.
+- [x] Strict Morphe Desktop comparisons passed on original 14.35.1.0 for all nine together, each new control paired with OLED black, all six with OLED black, and default selection.
+- [ ] Each new control alone and the six together without a palette change passed exact manifest comparisons but failed strict resource-table preservation. All seven rebuilt tables matched the known dev.4 standalone Quick Cut rebuild byte-for-byte. Keep stable on hold.
+- [ ] Phone verification still covers dev.4 only. Test dev.6 in Manager before relying on any behavior. Use a controlled setup to check launch, permission denial handling, regular Android sharing, contact discovery, location sharing, and photo imports. No phone installation or account tests performed here.
