@@ -16,13 +16,13 @@ Updated: 2026-12-27
 - [x] Repository v1.1.0 release exists and latest main GitHub Actions release run succeeded. This does not establish Snapchat runtime compatibility.
 
 ## Pending verification
-- [ ] Obtain legitimately sourced, matching Snapchat APK **14.35.1.0 (332472)** and record hashes, cert fingerprint and APK/split format. Do not distribute APK.
-- [ ] Run the patch suite on a test copy in Morphe and inspect applied resources; capture exact patcher/manager versions and logs.
+- [x] Located the previously provided standalone Snapchat APK **14.35.1.0 (332472)**. Package/version, signer and exact resource bytes verified; do not distribute APK.
+- [x] Applied dev.1 in Morphe Desktop 2.6.3 on the original APK in six unsigned configurations. All patch applications succeeded; five strict output checks passed, Quick Cut alone failed due to resource rebuilding. See follow-up below; Manager/device tests remain pending.
 - [ ] Confirm the device is connected with `adb devices -l`; capture Android version, installed Snapchat package version, and safe backup/recovery plan. The ChatGPT execution environment currently has **no ADB binary or direct phone connection**, so on-device testing has **not** occurred.
 - [ ] Test both existing features visually and for crash-free startup, camera, chat, editing and app reopen in a controlled setup.
 - [ ] Investigate additional **presentation-only** changes: local promotional banners/upsell buttons, OLED theme consistency, visual clutter and optional UI toggles. Only implement where specific resources and safety are verified; do not suppress consent, security, reporting or critical controls.
 - [ ] For any advertising change, distinguish locally decorative placements from dynamic/server-delivered ads; do not promise all ads can be removed.
-- [ ] Add unit/resource-level safety tests and fail-closed checks for new features; verify no regressions to Vaporgram and QR Scanner by comparing patch metadata and building all targets.
+- [x] Added preflight and strict output verification tests (17 fixture tests passed); 12 non-Snapchat metadata records unchanged through dev.2, full bundle built.
 - [ ] Reconfirm supported versions after any Snapchat update; never broaden `Compatibility` without APK-level tests.
 - [ ] Obtain explicit approval **before** merging to `main` or publishing stable.
 
@@ -51,14 +51,14 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 - [ ] No implementation of sender-facing receipt, screenshot or typing-signal suppression under the no-ban / no-security-bypass constraints. No signature spoofing, integrity-check bypass, or detection evasion.
 - [x] Added read-only `tools/snapchat_preflight.py`. It verifies package/version using Android build-tools, original signer, exact resource-table hash and expected color offsets, and required layout entry. It does not install, patch, or alter APKs. Run on the ADB host: `python3 tools/snapchat_preflight.py /path/to/original.apk` (requires aapt/aapt2 and apksigner; explicit paths supported).
 - [x] Added `tools/test_snapchat_preflight.py`. Local fixture tests: 11 passed (`python3 -m unittest discover -s tools -p 'test_snapchat_preflight.py' -v`).
-- [ ] Actual APK preflight / Morphe Manager / device tests blocked: no original APK, ADB or Android build-tools on this execution host. Synthetic tests do not verify real APK compatibility or account safety.
-- [ ] Obtain verified APK and authorized test environment before implementing unverified Snapchat resource changes. No stable publication until explicit owner approval and release gate passes.
+- [x] Original APK preflight evidence obtained directly using aapt2 and an APK signature verifier; Morphe Desktop patching also tested. Morphe Manager/device tests remain blocked by lack of direct ADB connection. Fixture and APK-level tests do not establish runtime or account safety.
+- [ ] Obtain an authorized device test environment. No stable publication until release gate passes.
 
 ## Snapchat appearance implementation (2026-12-27)
 - [x] Existing OLED patch now offers selectable OLED black (unchanged default), Graphite, Midnight blue and Deep slate presets through the same Morphe option API already used in this repository. The same three offsets, expected original bytes, exact resource SHA-256, original signer and target version are retained. Added explicit bounds checking; no resource writes until all checks pass.
 - [x] Existing Quick Cut offer patch now requires exactly one matching dedicated promotional container rather than selecting the first match. Zero or multiple matches fail closed before layout edits.
 - [x] Both revisions passed the GitHub Actions Verify project compiles step (no release published): [OLED CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135213379), [Quick Cut CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135234799).
-- [ ] Verify each preset against the original APK, byte-for-byte differences at the three offsets only, alpha preserved, and verify visual contrast, light/dark transitions and Quick Cut controls on device. No original APK or ADB connection was available here; no runtime compatibility claim.
+- [x] Verified each of the four preset outputs on the original APK: only the three specified RGB values changed, alpha preserved. Visual contrast, light/dark transitions and Quick Cut controls remain untested on device.
 - [ ] Investigate additional local ad/promotion placements and safe local draft conveniences after real APK inspection. No receipt/typing/capture notification suppression or ban-evasion implementation.
 - Do not manually modify release metadata / tags; generate patch list when a verified release is approved.
 
@@ -66,14 +66,14 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 - [x] Owner provided screenshots showing Gautam correctly listed in Morphe's public catalog for Snapchat (2 patches, 14.35.1.0) and Vaporgram (11 patches, 9.0.7-major).
 - [x] Owner approved release after the development update. Record approval for the current scope, but do not claim runtime verification that has not occurred.
 - [x] Published [v1.2.0-dev.1](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.1) via [PR #15](https://github.com/siddharthagautam/gautam-patches/pull/15) and [successful release CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135725436). `main` remains at v1.1.0.
-- [x] Verified generated dev patch list: 14 total; both Snapchat patches retain 14.35.1.0 (332472), OLED shows all four choices, and all 12 non-Snapchat metadata entries are identical to stable v1.1.0. APK patching and device tests remain pending.
+- [x] Verified generated dev patch list: 14 total; both Snapchat patches retain 14.35.1.0 (332472), OLED shows all four choices, and all 12 non-Snapchat metadata entries are identical to stable v1.1.0. APK patching subsequently tested as documented below; device tests pending.
 
-## On-device test handoff — v1.2.0-dev.1
+## On-device test handoff — after strict APK checks pass
 The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) is held as a draft to avoid accidental release while the device is unavailable. Owner approval is already recorded; this is a technical gate, not a request for duplicate approval.
 
 1. On the ADB host, confirm the authorized device is available (`adb devices -l`). Do not post serials or private account data in public issues.
 2. Use a legitimately obtained **standalone original Snapchat 14.35.1.0 (332472) APK**. Run `python3 tools/snapchat_preflight.py /path/to/original.apk` with Android SDK build-tools installed. Stop if package, version, signer or resource hash differs.
-3. In Morphe Manager, enable pre-release patches for Gautam and verify the bundle displays **1.2.0-dev.1**. Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
+3. In Morphe Manager, enable pre-release patches for Gautam and verify the bundle version matches the latest candidate that passes the strict output checks below (not dev.1 or dev.2). Do not uninstall or overwrite an existing personal installation if that risks data loss; do not bypass signing or integrity restrictions.
 4. Patch copies with each feature independently and both together. Verify patch logs show success; inspect output resources for expected edits only. Test OLED black (default), Graphite, Midnight blue, and Deep slate separately; alpha must stay opaque and light mode unaffected.
 5. On a controlled device/setup with no valuable account at risk, verify startup, theme switching, camera UI, Quick Cut entry/exit and editor controls. Confirm Lens+ offer is hidden only on its dedicated screen; no entitlement or security behavior is changed. If required login or security checks fail, stop.
 6. Record device OS version, manager version, input APK SHA-256, patch bundle version, selected options, patch log summary, pass/fail, and sanitized screenshots if useful. Never include private messages, credentials, or tokens. Compare against the original app where practicable. Keep the stable version until all required checks pass.
@@ -84,3 +84,13 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 - [ ] Device smoke tests documented.
 - [x] Non-Snapchat source code and generated metadata verified unchanged; full bundle compiled. Runtime regression tests remain pending.
 - [x] User explicitly approved stable release on 2026-12-27; release remains conditional on passing the other gates.
+
+## Actual APK verification and Quick Cut regression — 2026-12-27
+- Original verified: standalone APK 14.35.1.0 code 332472, SHA-256 `4a37f9247cefb7347797f2e841438fc103da9cc952a605aca4701bd1888c7d61`. Signer verification succeeded; certificate matches patch compatibility. Resource table SHA-256 matches the expected fingerprint in OLED patch. No APK uploaded or installed.
+- Morphe Desktop 2.6.3; aapt2 2.19-12006047. All six dev.1 applications succeeded, no force flag: four independently selected colors, Quick Cut only, and both patches with OLED black. Strict output comparison passed the four colors and combined output.
+- Quick Cut alone failed strict preservation: resource-table length changed from 63,154,396 to 63,563,620; 18,053 resource names changed despite all 38,873 IDs remaining. Original and output manifest semantics were equal, but no device regression can be ruled out.
+- [v1.2.0-dev.2](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.2) compiled and published, asset SHA-256 `b64a8be6cf228986cadb5528256531dfad92d7041beeeffe9d5b2f5722305e91` verified. Quick Cut-only strict comparison still fails; do not promote this candidate.
+- Revised Quick Cut patch now targets the exact binary XML hash, inserting a hidden wrapper without regenerating resource IDs or strings; a locally constructed prototype passed normalized XML tree comparison. [Candidate CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52169496906) and real Morphe output remain to be verified.
+- Added `tools/snapchat_verify_output.py` and six fixture tests: all 17 Snapchat fixture tests pass. Run `python3 -m unittest discover -s tools -p 'test_snapchat*.py'`, then `python3 tools/snapchat_verify_output.py original.apk patched.apk --quick-cut --aapt /path/to/aapt2` (add `--color Graphite` or other exact preset when applicable).
+- Investigated additional 252 promotion-related resource strings and static layouts: only known Quick Cut offer and a Bitmoji selector/CTA layout appeared as directly matching static candidates; Bitmoji target was not isolated enough to hide without risking legitimate navigation. Feed ad placements remain unverified; no speculative patches added.
+- Main and stable remain untouched; PR #16 stays draft until strict real-APK and controlled phone tests pass.
