@@ -1,6 +1,6 @@
 {
   "NOTE": "Do NOT manually edit this file. This file is automatically updated when semantic release (release.yml) runs. Manually editing this file can break your releases and break third party tools that use this file.",
-  "version": "1.1.0",
+  "version": "1.2.0-dev.1",
   "patches": [
     {
       "name": "Choose startup tab",
@@ -201,7 +201,7 @@
     },
     {
       "name": "OLED black native backgrounds",
-      "description": "Use pure black for three native dark-theme background values in Snapchat 14.35.1.0.",
+      "description": "Choose pure black or a dark color preset for three native dark-theme backgrounds in Snapchat 14.35.1.0.",
       "default": true,
       "category": null,
       "dependencies": [],
@@ -231,7 +231,22 @@
           ]
         }
       ],
-      "options": []
+      "options": [
+        {
+          "key": "snapchatDarkBackground",
+          "title": "Dark background",
+          "description": null,
+          "required": true,
+          "type": "java.lang.String (Kotlin reflection is not available)",
+          "default": "OLED black",
+          "values": {
+            "OLED black": "OLED black",
+            "Graphite": "Graphite",
+            "Midnight blue": "Midnight blue",
+            "Deep slate": "Deep slate"
+          }
+        }
+      ]
     },
     {
       "name": "Prism settings",

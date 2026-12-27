@@ -1,3 +1,13 @@
+## [1.2.0-dev.1](https://github.com/siddharthagautam/gautam-patches/compare/v1.1.0...v1.2.0-dev.1) (2026-12-27)
+
+### 🐛 Bug Fixes
+
+* reject ambiguous Snapchat Quick Cut layouts ([960e4d7](https://github.com/siddharthagautam/gautam-patches/commit/960e4d7996b4f6d55e6ab48ba2034825edcce87a))
+
+### ✨ New Features
+
+* add selectable Snapchat dark background presets ([3c9746e](https://github.com/siddharthagautam/gautam-patches/commit/3c9746ed56c816a5fa2c1d6c301f29df05dc3467))
+
 ## [1.1.0](https://github.com/siddharthagautam/gautam-patches/compare/v1.0.0...v1.1.0) (2026-12-27)
 
 ### ✨ New Features
