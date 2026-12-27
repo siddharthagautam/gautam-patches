@@ -1,5 +1,7 @@
 import copy
 import unittest
+from unittest.mock import patch
+import snapchat_verify_output as verifier
 
 from snapchat_verify_output import (
     CONSTRAINT_LAYOUT, HEIGHT_ATTR, OFFER_TEXT_ID, TEXT_ATTR, VISIBILITY_ATTR,
@@ -9,6 +11,31 @@ from snapchat_verify_output import (
 
 def node(tag, attrs=None, children=None):
     return {"tag": tag, "attrs": attrs or {}, "children": children or []}
+
+
+@patch.object(verifier, "ACCENT_OFFSETS", (0, 4, 8, 12))
+@patch.object(verifier, "OFFSETS", (16, 20, 24))
+class PaletteTests(unittest.TestCase):
+    original = bytes.fromhex("00fcffff" * 4 + "121212ff" * 3 + "1234")
+
+    def test_each_accent_alone(self):
+        for name, pixels in {"Sky": "ffd656", "Mint": "b0e662",
+                             "Lavender": "ffabc3", "Peach": "83aaff"}.items():
+            with self.subTest(name=name):
+                self.assertEqual(verifier.expected_table(self.original, None, name),
+                                 bytes.fromhex((pixels + "ff") * 4) + self.original[16:])
+
+    def test_combined_palette(self):
+        self.assertEqual(verifier.expected_table(self.original, "Midnight blue", "Mint"),
+                         bytes.fromhex("b0e662ff" * 4 + "20100bff" * 3 + "1234"))
+
+    def test_unchanged_accents(self):
+        self.assertEqual(verifier.expected_table(self.original, "Graphite")[:16],
+                         self.original[:16])
+
+    def test_changed_alpha_rejected(self):
+        with self.assertRaises(ValueError):
+            verifier.expected_table(self.original[:3] + bytes(1) + self.original[4:], None, "Sky")
 
 
 class OutputVerificationTests(unittest.TestCase):
