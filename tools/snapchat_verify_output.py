@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Verify unsigned Snapchat patch output against the original APK.
+
+This does not patch, sign or install any APK. For the original signer and
+package validation, run snapchat_preflight.py separately before patching.
+"""
+import argparse
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from zipfile import ZipFile, BadZipFile
+
+from snapchat_preflight import TABLE_HASH, OFFSETS, QUICK_CUT, check_resources
+
+PRESETS = {"OLED black": 0x000000, "Graphite": 0x101010,
+           "Midnight blue": 0x0B1020, "Deep slate": 0x101820}
+OFFER_TEXT_ID = "@0x7f133938"
+TEXT_ATTR = "0x0101014f"
+VISIBILITY_ATTR = "0x010100dc"
+WIDTH_ATTR = "0x010100f4"
+HEIGHT_ATTR = "0x010100f5"
+CONSTRAINT_LAYOUT = "androidx.constraintlayout.widget.ConstraintLayout"
+
+
+def dump_xml(aapt, apk, member):
+    result = subprocess.run([aapt, "dump", "xmltree", str(apk), "--file", member],
+                            capture_output=True, text=True, timeout=120, check=True)
+    return result.stdout
+
+
+def parse_tree(text):
+    """Normalize aapt2 XML output by numeric attribute ID, not obfuscated names."""
+    stack, roots = [], []
+    for line in text.splitlines():
+        indent = len(line) - len(line.lstrip())
+        body = line.strip()
+        if body.startswith("E: "):
+            node = {"tag": re.sub(r" \(line=\d+\)$", "", body[3:]),
+                    "attrs": {}, "children": []}
+            while stack and stack[-1][0] >= indent:
+                stack.pop()
+            (stack[-1][1]["children"] if stack else roots).append(node)
+            stack.append((indent, node))
+        elif body.startswith("A: "):
+            if not stack:
+                raise ValueError("Attribute outside an XML element")
+            key, sep, value = body[3:].partition("=")
+            if not sep:
+                raise ValueError("Unexpected aapt2 attribute format")
+            match = re.search(r"\((0x[0-9a-fA-F]+)\)$", key)
+            key = match[1].lower() if match else key
+            attrs = stack[-1][1]["attrs"]
+            if key in attrs:
+                raise ValueError("Duplicate XML attribute")
+            attrs[key] = value
+    if len(roots) != 1:
+        raise ValueError("Expected one XML root")
+    return roots[0]
+
+
+def offer_node(node):
+    children = node["children"]
+    return (node["tag"] == "FrameLayout" and len(children) == 1
+            and children[0]["attrs"].get(TEXT_ATTR) == OFFER_TEXT_ID)
+
+
+def check_quick_cut(original, patched):
+    if original["tag"] != CONSTRAINT_LAYOUT or patched["tag"] != CONSTRAINT_LAYOUT:
+        raise ValueError("Unexpected Quick Cut layout root")
+    indices = [i for i, node in enumerate(original["children"]) if offer_node(node)]
+    if len(indices) != 1:
+        raise ValueError("Expected one original Quick Cut offer")
+    index = indices[0]
+    if len(original["children"]) != len(patched["children"]):
+        raise ValueError("Unexpected change to Quick Cut siblings")
+    wrapper = patched["children"][index]
+    if (wrapper["tag"] != CONSTRAINT_LAYOUT
+            or wrapper["attrs"] != {VISIBILITY_ATTR: "2", WIDTH_ATTR: "-2", HEIGHT_ATTR: "-2"}
+            or len(wrapper["children"]) != 1):
+        raise ValueError("Expected a single hidden wrapper")
+    patched["children"][index] = wrapper["children"][0]
+    if original != patched:
+        raise ValueError("Quick Cut has unrelated layout changes")
+
+
+def expected_table(original, preset):
+    table = bytearray(original)
+    if preset is not None:
+        rgb = PRESETS[preset].to_bytes(3, "little")
+        for offset in OFFSETS:
+            table[offset:offset + 3] = rgb
+    return table
+
+
+def signature_entry(name):
+    if not name.startswith("META-INF/"):
+        return False
+    leaf = name[len("META-INF/"):]
+    return "/" not in leaf and (leaf.upper() == "MANIFEST.MF"
+                                 or leaf.upper().endswith((".SF", ".RSA", ".DSA", ".EC")))
+
+
+def check_archives(original, patched, color, quick_cut):
+    check_resources(original)
+    with ZipFile(original) as src, ZipFile(patched) as dst:
+        source = {x.filename: x for x in src.infolist()}
+        target = {x.filename: x for x in dst.infolist()}
+        if len(source) != len(src.infolist()) or len(target) != len(dst.infolist()):
+            raise ValueError("Duplicate APK entries")
+        allowed = {"resources.arsc"}
+        if quick_cut:
+            allowed |= {"AndroidManifest.xml", QUICK_CUT}
+        if (source.keys() - target.keys()) - {k for k in source if signature_entry(k)}:
+            raise ValueError("Unexpected removed APK entries")
+        if target.keys() - source.keys():
+            raise ValueError("Unexpected added APK entries")
+        for name in (source.keys() & target.keys()) - allowed:
+            if (source[name].CRC, source[name].file_size) != (target[name].CRC, target[name].file_size):
+                raise ValueError(f"Unexpected APK entry change: {name}")
+            # Compare the uncompressed payloads, not just CRC metadata.
+            with src.open(name) as a, dst.open(name) as b:
+                while True:
+                    chunk = a.read(1024 * 1024)
+                    other = b.read(1024 * 1024)
+                    if chunk != other:
+                        raise ValueError(f"Unexpected APK payload change: {name}")
+                    if not chunk:
+                        break
+        expected = expected_table(src.read("resources.arsc"), color)
+        if dst.read("resources.arsc") != expected:
+            raise ValueError("Resource table differs beyond the selected color bytes")
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("original", type=Path)
+    parser.add_argument("patched", type=Path)
+    parser.add_argument("--color", choices=PRESETS)
+    parser.add_argument("--quick-cut", action="store_true")
+    parser.add_argument("--aapt", default=shutil.which("aapt2"))
+    args = parser.parse_args(argv)
+    try:
+        if not (args.color or args.quick_cut):
+            raise ValueError("Specify the applied color and/or --quick-cut")
+        if not args.aapt:
+            raise ValueError("aapt2 is required")
+        check_archives(args.original, args.patched, args.color, args.quick_cut)
+        if args.quick_cut:
+            check_quick_cut(parse_tree(dump_xml(args.aapt, args.original, QUICK_CUT)),
+                            parse_tree(dump_xml(args.aapt, args.patched, QUICK_CUT)))
+            if parse_tree(dump_xml(args.aapt, args.original, "AndroidManifest.xml")) != parse_tree(
+                    dump_xml(args.aapt, args.patched, "AndroidManifest.xml")):
+                raise ValueError("Manifest XML semantics changed")
+    except (OSError, ValueError, BadZipFile, subprocess.SubprocessError) as exc:
+        print(f"OUTPUT VERIFICATION FAILED: {exc}", file=sys.stderr)
+        return 1
+    print("OUTPUT VERIFIED: expected resource bytes and layout only; unrelated payloads unchanged.")
+    print("Runtime behavior and account safety are not verified.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
