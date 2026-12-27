@@ -39,6 +39,9 @@ def parse_tree(text):
     for line in text.splitlines():
         indent = len(line) - len(line.lstrip())
         body = line.strip()
+        if body.startswith("N: "):
+            while stack and stack[-1][0] >= indent:
+                stack.pop()
         if body.startswith("E: "):
             node = {"tag": re.sub(r" \(line=\d+\)$", "", body[3:]),
                     "attrs": {}, "children": []}
@@ -111,7 +114,7 @@ def signature_entry(name):
                                  or leaf.upper().endswith((".SF", ".RSA", ".DSA", ".EC")))
 
 
-def check_archives(original, patched, color, quick_cut, accent=None):
+def check_archives(original, patched, color, quick_cut, accent=None, privacy=()):
     check_resources(original)
     with ZipFile(original) as src, ZipFile(patched) as dst:
         source = {x.filename: x for x in src.infolist()}
@@ -119,8 +122,10 @@ def check_archives(original, patched, color, quick_cut, accent=None):
         if len(source) != len(src.infolist()) or len(target) != len(dst.infolist()):
             raise ValueError("Duplicate APK entries")
         allowed = {"resources.arsc"}
+        if quick_cut or privacy:
+            allowed.add("AndroidManifest.xml")
         if quick_cut:
-            allowed |= {"AndroidManifest.xml", QUICK_CUT}
+            allowed.add(QUICK_CUT)
         if (source.keys() - target.keys()) - {k for k in source if signature_entry(k)}:
             raise ValueError("Unexpected removed APK entries")
         if target.keys() - source.keys():
@@ -142,6 +147,56 @@ def check_archives(original, patched, color, quick_cut, accent=None):
             raise ValueError("Resource table differs beyond the selected color bytes")
 
 
+PRIVACY = {
+    "ad-id": ["com.google.android.gms.permission.AD_ID", "android.permission.ACCESS_ADSERVICES_AD_ID"],
+    "attribution": ["android.permission.ACCESS_ADSERVICES_ATTRIBUTION"],
+    "contacts": ["android.permission.READ_CONTACTS"] * 2 + [
+        "android.permission.WRITE_CONTACTS", "android.permission.READ_PROFILE"],
+    "background-location": ["android.permission.ACCESS_BACKGROUND_LOCATION"],
+    "media-location": ["android.permission.ACCESS_MEDIA_LOCATION"],
+    "direct-share": [],
+}
+
+
+def check_manifest(original, patched, options):
+    """Remove only requested declarations from a reference tree before comparing."""
+    from collections import Counter
+    from copy import deepcopy
+    expected = deepcopy(original)
+    names = Counter(name for key in set(options) for name in PRIVACY[key])
+    shortcuts = "android.app.shortcuts"
+    chooser = "android.service.chooser.chooser_target_service"
+    if "direct-share" in options:
+        names.update({shortcuts: 302, chooser: 1})
+    found = Counter()
+
+    def prune(parent):
+        kept = []
+        for node in parent["children"]:
+            attrs = node["attrs"]
+            name = attrs.get("0x01010003", "").split(" (Raw:")[0].strip('"')
+            permission = (parent is expected and node["tag"] in
+                          ("uses-permission", "uses-permission-sdk-23"))
+            share = (parent["tag"] in ("activity", "activity-alias")
+                     and node["tag"] == "meta-data" and name in (shortcuts, chooser))
+            if name in names and (share or permission) and not node["children"]:
+                if name == shortcuts and attrs.get("0x01010025") != "@0x7f160139":
+                    raise ValueError("Unexpected shortcuts resource")
+                if name == chooser and '"com.snap.shortcuts.list.SnapChooserTargetService"' not in attrs.get("0x01010024", ""):
+                    raise ValueError("Unexpected Direct Share service")
+                found[name] += 1
+            else:
+                prune(node)
+                kept.append(node)
+        parent["children"] = kept
+
+    prune(expected)
+    if found != names:
+        raise ValueError("Missing or duplicate manifest targets")
+    if expected != patched:
+        raise ValueError("Manifest differs from the requested changes")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("original", type=Path)
@@ -149,24 +204,26 @@ def main(argv=None):
     parser.add_argument("--color", choices=PRESETS)
     parser.add_argument("--accent", choices=ACCENTS)
     parser.add_argument("--quick-cut", action="store_true")
+    parser.add_argument("--privacy", choices=PRIVACY, action="append", default=[])
     parser.add_argument("--aapt", default=shutil.which("aapt2"))
     args = parser.parse_args(argv)
     try:
-        if not (args.color or args.accent or args.quick_cut):
-            raise ValueError("Specify the applied color, accent and/or --quick-cut")
+        if not (args.color or args.accent or args.quick_cut or args.privacy):
+            raise ValueError("Specify at least one applied patch")
         if not args.aapt:
             raise ValueError("aapt2 is required")
-        check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent)
         if args.quick_cut:
             check_quick_cut(parse_tree(dump_xml(args.aapt, args.original, QUICK_CUT)),
                             parse_tree(dump_xml(args.aapt, args.patched, QUICK_CUT)))
-            if parse_tree(dump_xml(args.aapt, args.original, "AndroidManifest.xml")) != parse_tree(
-                    dump_xml(args.aapt, args.patched, "AndroidManifest.xml")):
-                raise ValueError("Manifest XML semantics changed")
+        if args.quick_cut or args.privacy:
+            check_manifest(parse_tree(dump_xml(args.aapt, args.original, "AndroidManifest.xml")),
+                           parse_tree(dump_xml(args.aapt, args.patched, "AndroidManifest.xml")),
+                           args.privacy)
+        check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent, args.privacy)
     except (OSError, ValueError, BadZipFile, subprocess.SubprocessError) as exc:
         print(f"OUTPUT VERIFICATION FAILED: {exc}", file=sys.stderr)
         return 1
-    print("OUTPUT VERIFIED: expected resource bytes and layout only; unrelated payloads unchanged.")
+    print("OUTPUT VERIFIED: expected resources and manifest; unrelated payloads unchanged.")
     print("Runtime behavior and account safety are not verified.")
     return 0
 
