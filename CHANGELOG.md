@@ -1,3 +1,9 @@
+## [1.1.0](https://github.com/siddharthagautam/gautam-patches/compare/v1.0.0...v1.1.0) (2026-12-27)
+
+### ✨ New Features
+
+* hide AD-marked effects and frames in Vaporgram ([7542e03](https://github.com/siddharthagautam/gautam-patches/commit/7542e03d3b32c23b57509a41e29e63470dd1ce78))
+
 ## [1.1.0-dev.1](https://github.com/siddharthagautam/gautam-patches/compare/v1.0.0...v1.1.0-dev.1) (2026-12-27)
 
 ### ✨ New Features
