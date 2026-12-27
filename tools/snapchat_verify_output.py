@@ -12,10 +12,13 @@ import sys
 from pathlib import Path
 from zipfile import ZipFile, BadZipFile
 
-from snapchat_preflight import TABLE_HASH, OFFSETS, QUICK_CUT, check_resources
+from snapchat_preflight import OFFSETS, QUICK_CUT, check_resources
 
 PRESETS = {"OLED black": 0x000000, "Graphite": 0x101010,
            "Midnight blue": 0x0B1020, "Deep slate": 0x101820}
+ACCENTS = {"Sky": 0x56D6FF, "Mint": 0x62E6B0,
+           "Lavender": 0xC3ABFF, "Peach": 0xFFAA83}
+ACCENT_OFFSETS = (63_036_652, 63_037_352, 63_038_688, 63_039_352)
 OFFER_TEXT_ID = "@0x7f133938"
 TEXT_ATTR = "0x0101014f"
 VISIBILITY_ATTR = "0x010100dc"
@@ -85,11 +88,17 @@ def check_quick_cut(original, patched):
         raise ValueError("Quick Cut has unrelated layout changes")
 
 
-def expected_table(original, preset):
+def expected_table(original, preset, accent=None):
     table = bytearray(original)
     if preset is not None:
         rgb = PRESETS[preset].to_bytes(3, "little")
         for offset in OFFSETS:
+            table[offset:offset + 3] = rgb
+    if accent is not None:
+        rgb = ACCENTS[accent].to_bytes(3, "little")
+        for offset in ACCENT_OFFSETS:
+            if table[offset:offset + 4] != bytes.fromhex("00fcffff"):
+                raise ValueError("Unexpected accent color or alpha")
             table[offset:offset + 3] = rgb
     return table
 
@@ -102,7 +111,7 @@ def signature_entry(name):
                                  or leaf.upper().endswith((".SF", ".RSA", ".DSA", ".EC")))
 
 
-def check_archives(original, patched, color, quick_cut):
+def check_archives(original, patched, color, quick_cut, accent=None):
     check_resources(original)
     with ZipFile(original) as src, ZipFile(patched) as dst:
         source = {x.filename: x for x in src.infolist()}
@@ -128,7 +137,7 @@ def check_archives(original, patched, color, quick_cut):
                         raise ValueError(f"Unexpected APK payload change: {name}")
                     if not chunk:
                         break
-        expected = expected_table(src.read("resources.arsc"), color)
+        expected = expected_table(src.read("resources.arsc"), color, accent)
         if dst.read("resources.arsc") != expected:
             raise ValueError("Resource table differs beyond the selected color bytes")
 
@@ -138,15 +147,16 @@ def main(argv=None):
     parser.add_argument("original", type=Path)
     parser.add_argument("patched", type=Path)
     parser.add_argument("--color", choices=PRESETS)
+    parser.add_argument("--accent", choices=ACCENTS)
     parser.add_argument("--quick-cut", action="store_true")
     parser.add_argument("--aapt", default=shutil.which("aapt2"))
     args = parser.parse_args(argv)
     try:
-        if not (args.color or args.quick_cut):
-            raise ValueError("Specify the applied color and/or --quick-cut")
+        if not (args.color or args.accent or args.quick_cut):
+            raise ValueError("Specify the applied color, accent and/or --quick-cut")
         if not args.aapt:
             raise ValueError("aapt2 is required")
-        check_archives(args.original, args.patched, args.color, args.quick_cut)
+        check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent)
         if args.quick_cut:
             check_quick_cut(parse_tree(dump_xml(args.aapt, args.original, QUICK_CUT)),
                             parse_tree(dump_xml(args.aapt, args.patched, QUICK_CUT)))
