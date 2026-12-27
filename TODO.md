@@ -1,0 +1,76 @@
+# Snapchat development — post-v1.1.0
+Updated: 2026-12-27
+
+## Baseline / guardrails
+- Stable release remains **v1.1.0**; do not merge to `main`, tag or publish a stable release without explicit owner approval.
+- Scope new patch code to `patches/src/main/kotlin/app/gautam/patches/snapchat/`. Preserve all 11 Vaporgram patches, QR Scanner patch, and their extension code unchanged.
+- Do not bypass Snapchat authentication, paid lenses/entitlements, account security, device-integrity checks or server-side restrictions. UI-only hiding of promotional elements is a candidate; it does **not** grant paid features.
+- Snapchat warns unauthorized modified clients may lead to login/account lock. Avoid testing on a valuable personal account.
+
+## Verified repository findings
+- [x] Two existing Snapchat patches: OLED black native backgrounds, and Hide the Quick Cut Lens+ offer.
+- [x] Both declare **Snapchat 14.35.1.0 / versionCode 332472**, standalone APK, and a signing certificate fingerprint.
+- [x] OLED patch checks the exact `resources.arsc` SHA-256 and three byte offsets, then changes those native dark values to black; it is **not safe to assume compatibility with newer builds**.
+- [x] Quick Cut patch targets `res/PL2.xml` and `@string/quick_cut_get_lens_plus`, and fails closed if layout differs.
+- [x] README identifies 11 Vaporgram + 1 QR Scanner + 2 Snapchat patches; no existing TODO.md found on main.
+- [x] Repository v1.1.0 release exists and latest main GitHub Actions release run succeeded. This does not establish Snapchat runtime compatibility.
+
+## Pending verification
+- [ ] Obtain legitimately sourced, matching Snapchat APK **14.35.1.0 (332472)** and record hashes, cert fingerprint and APK/split format. Do not distribute APK.
+- [ ] Run the patch suite on a test copy in Morphe and inspect applied resources; capture exact patcher/manager versions and logs.
+- [ ] Confirm the device is connected with `adb devices -l`; capture Android version, installed Snapchat package version, and safe backup/recovery plan. The ChatGPT execution environment currently has **no ADB binary or direct phone connection**, so on-device testing has **not** occurred.
+- [ ] Test both existing features visually and for crash-free startup, camera, chat, editing and app reopen in a controlled setup.
+- [ ] Investigate additional **presentation-only** changes: local promotional banners/upsell buttons, OLED theme consistency, visual clutter and optional UI toggles. Only implement where specific resources and safety are verified; do not suppress consent, security, reporting or critical controls.
+- [ ] For any advertising change, distinguish locally decorative placements from dynamic/server-delivered ads; do not promise all ads can be removed.
+- [ ] Add unit/resource-level safety tests and fail-closed checks for new features; verify no regressions to Vaporgram and QR Scanner by comparing patch metadata and building all targets.
+- [ ] Reconfirm supported versions after any Snapchat update; never broaden `Compatibility` without APK-level tests.
+- [ ] Obtain explicit approval **before** merging to `main` or publishing stable.
+
+## ChapChap reference review (2026-12-27)
+- [x] Reviewed [published patch metadata](https://github.com/AP-Dro1d/ChapChap/blob/main/patches-list.json), [README](https://github.com/AP-Dro1d/ChapChap/blob/main/README.md), [release v1.1.1](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.1.1), and [author's test report](https://github.com/AP-Dro1d/ChapChap/blob/main/TEST_REPORT.md).
+- ChapChap v1.1.1 advertises 206 patches / 76 options; targets APKM bundles for 14.37.0.56 and 14.33.1.0. Neither is Gautam's verified standalone 14.35.1.0 target. Reported tests are upstream evidence only, not our device results.
+- GPL-3.0 upstream; prefer independent implementation of ideas, and preserve copyright notices and license obligations if reusing code. Do not combine bundles without reviewing target and dependency conflicts.
+
+### Candidate backlog (not implemented)
+- [ ] P1: Optional, narrowly scoped hiding of local promotional placements in Stories, Spotlight and Chat; verify ordinary content, error states and purchase/consent controls remain accessible. Do not interfere with required server checks.
+- [ ] P1: Expand OLED colors and add accent choices based on exact verified resources; test light/dark contrast and editor controls.
+- [ ] P1: Create a lightweight original settings panel with independently selectable tweaks and clear status/version information; provide a reset/disable-all option.
+- [ ] P2: Optional local clutter controls, text sizing and launch appearance; preserve reporting, account/security and essential navigation controls.
+- [ ] P2: Local message-composer conveniences (drafts, character count, quick replies requiring manual send); avoid silent retention of ephemeral content.
+- [ ] P2: Local quiet hours for optional patch reminders, redacted diagnostics, settings backup/import and crash-loop safe mode; never include credentials or message content in diagnostic exports.
+- [ ] P2: Optional screen shield to prevent accidental capture of one's own display, preserving existing sender-facing screenshot/read signaling.
+- [ ] Verify each candidate's dependencies, supported APK, and on-device behavior before adding it to a release.
+
+### Outside current approved scope
+ChapChap advertises ghost read receipts, screenshot detection/notification suppression, presence changes, signature spoofing, security-check modifications, paid feature unlocking, and automation. Read/screenshot signals are visible to conversation participants and changing them is not a cosmetic toggle; do not port these as part of the current UI-only effort. Do not bypass authentication, account security, paid entitlements or server restrictions. No claim that ChapChap features work on Gautam's target. Do not use a personal account to test unauthorized modifications.
+
+## Follow-up: private chat behavior and verification (2026-12-27)
+- Owner requested invisible reads, suppression of screenshot notifications, and hiding typing indicators, with no account or device ban.
+- [x] Checked [Snapchat's third-party app policy](https://help.snapchat.com/hc/en-gb/articles/7012343686932-Can-I-use-third-party-apps-or-plug-ins-with-Snapchat) and [account lock guidance](https://help.snapchat.com/hc/en-us/articles/7012315286164-My-Snapchat-account-is-locked). No verified no-ban modification exists; unauthorized tweaks can trigger locks, and associated devices may also be banned.
+- [x] Official [Chat Preview notifications](https://help.snapchat.com/hc/en-gb/articles/48712730905748-How-do-Notifications-with-Chat-Preview-work) do not mark a message as opened when the preview is read. This is a limited alternative, not an invisible full-chat read. Drafting locally outside the conversation is a possible typing-privacy convenience without altering outgoing indicators.
+- [ ] No implementation of sender-facing receipt, screenshot or typing-signal suppression under the no-ban / no-security-bypass constraints. No signature spoofing, integrity-check bypass, or detection evasion.
+- [x] Added read-only `tools/snapchat_preflight.py`. It verifies package/version using Android build-tools, original signer, exact resource-table hash and expected color offsets, and required layout entry. It does not install, patch, or alter APKs. Run on the ADB host: `python3 tools/snapchat_preflight.py /path/to/original.apk` (requires aapt/aapt2 and apksigner; explicit paths supported).
+- [x] Added `tools/test_snapchat_preflight.py`. Local fixture tests: 11 passed (`python3 -m unittest discover -s tools -p 'test_snapchat_preflight.py' -v`).
+- [ ] Actual APK preflight / Morphe Manager / device tests blocked: no original APK, ADB or Android build-tools on this execution host. Synthetic tests do not verify real APK compatibility or account safety.
+- [ ] Obtain verified APK and authorized test environment before implementing unverified Snapchat resource changes. No stable publication until explicit owner approval and release gate passes.
+
+## Snapchat appearance implementation (2026-12-27)
+- [x] Existing OLED patch now offers selectable OLED black (unchanged default), Graphite, Midnight blue and Deep slate presets through the same Morphe option API already used in this repository. The same three offsets, expected original bytes, exact resource SHA-256, original signer and target version are retained. Added explicit bounds checking; no resource writes until all checks pass.
+- [x] Existing Quick Cut offer patch now requires exactly one matching dedicated promotional container rather than selecting the first match. Zero or multiple matches fail closed before layout edits.
+- [x] Both revisions passed the GitHub Actions Verify project compiles step (no release published): [OLED CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135213379), [Quick Cut CI](https://github.com/siddharthagautam/gautam-patches/actions/runs/52135234799).
+- [ ] Verify each preset against the original APK, byte-for-byte differences at the three offsets only, alpha preserved, and verify visual contrast, light/dark transitions and Quick Cut controls on device. No original APK or ADB connection was available here; no runtime compatibility claim.
+- [ ] Investigate additional local ad/promotion placements and safe local draft conveniences after real APK inspection. No receipt/typing/capture notification suppression or ban-evasion implementation.
+- Do not manually modify release metadata / tags; generate patch list when a verified release is approved.
+
+## Morphe catalog and release approval (2026-12-27)
+- [x] Owner provided screenshots showing Gautam correctly listed in Morphe's public catalog for Snapchat (2 patches, 14.35.1.0) and Vaporgram (11 patches, 9.0.7-major).
+- [x] Owner approved release after the development update. Record approval for the current scope, but do not claim runtime verification that has not occurred.
+- [ ] Publish a dev-channel prerelease for installation testing through Morphe Manager; keep `main` and the stable catalog release unchanged until APK and device tests pass.
+- [ ] Verify prerelease metadata and that all existing non-Snapchat entries remain intact.
+
+## Release gate
+- [ ] Build/CI passes on review branch.
+- [ ] Test APK patching passes with exact supported version.
+- [ ] Device smoke tests documented.
+- [ ] All non-Snapchat patches unchanged and verified.
+- [x] User explicitly approved stable release on 2026-12-27; release remains conditional on passing the other gates.
