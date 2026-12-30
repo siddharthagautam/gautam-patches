@@ -1,5 +1,5 @@
 # Snapchat development — post-v1.1.0
-Updated: 2026-12-27
+Updated: 2026-12-30
 
 ## Baseline / guardrails
 - Stable release remains **v1.1.0**; do not merge to `main`, tag or publish a stable release without explicit owner approval.
@@ -80,11 +80,12 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 ## Release gate
 - [x] Both Snapchat changes passed compilation and prerelease CI.
-- [ ] Test APK patching passes with exact supported version.
-- [x] Morphe Manager on-device patch-only test passed for combined patches (see evidence below).
+- [x] Eleven dev.7 Desktop APK comparisons passed on 14.35.1.0 (332472).
+- [x] Manager patching and signing passed with nine patches on dev.6.
+- [ ] Verify the dev.7 Manager report with the experimental feed patch selected.
 - [ ] Controlled launch and runtime UI smoke tests documented; do not risk an existing account or installation.
 - [x] Non-Snapchat source code and generated metadata verified unchanged; full bundle compiled. Runtime regression tests remain pending.
-- [x] User explicitly approved stable release on 2026-12-27; release remains conditional on passing the other gates.
+- [x] Owner requested stable promotion of dev.7 on 2026-12-30. Approval recorded. Device checks still pending.
 
 ## Actual APK verification and Quick Cut regression — 2026-12-27
 - Original verified: standalone APK 14.35.1.0 code 332472, SHA-256 `4a37f9247cefb7347797f2e841438fc103da9cc952a605aca4701bd1888c7d61`. Signer verification succeeded; certificate matches patch compatibility. Resource table SHA-256 matches the expected fingerprint in OLED patch. No APK uploaded or installed.
@@ -163,4 +164,8 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 - [x] Fixed broad table rewriting in standalone Quick Cut and each of the six manifest controls. A hidden dependency finalizes after all patches: when the table hash equals the original, change one opaque color value's type from Android RGB8 (0x1d) to ARGB8 (0x1c), keeping all four identical color bytes. This makes Morphe carry the table through its raw-resource output path. If a palette patch has already modified the table, no encoding change is needed. The original table is preserved apart from precisely this one type byte; the aapt2 resource dump of the actual Quick Cut output is identical to the original. This workaround is specific to the verified APK/patcher behavior and should be revisited if upstream fixes its table encoder.
 - [x] Added optional **Reduce fixed-slot feed ads**. ChapChap's [ad-gate implementation](https://github.com/AP-Dro1d/ChapChap/blob/main/patches/src/main/kotlin/fr/josselinonduty/snapchat/ads/DisableAdsPatch.kt) provided a search lead; independent APK inspection located two calls in the fixed-slot insertion method marked `FixedSlotAdInsertionDataSourceV2` and `SPOTLIGHT_FEED`. The Gautam patch keeps shared gate evaluation and changes only these two local consumer results to false, selecting the existing no-ad branch. No upstream hooks, telemetry blocking, native Chat request callback or server-response modifications are included. Exact class, method, signature, anchors, call indices and result registers are guarded. Other placements may remain. No guarantee of Stories, Spotlight or Chat removal in actual use.
 - [x] 29 fixture tests passed. Eleven actual Morphe Desktop APK comparisons passed: Quick Cut alone, six manifest patches individually, all six without palette, all nine prior patches, feed ads alone, all ten combined. The last two also passed DEX comparison with `tools/VerifyFeedAds.java` (93,821 classes, 378,842 implemented methods, exactly one intended method changed by two instructions, no other differences in the compared instruction sequences and operands). Branch destinations checked in the modified method. Baseline profiles and DEX packing may change as expected; the verifier is not an exhaustive comparison of all DEX metadata or runtime behavior. Run the Python verifier with `--feed-ads` together with the relevant resource flags, then `java -Xmx3g -cp morphe-desktop.jar tools/VerifyFeedAds.java original.apk patched.apk`.
-- [ ] Remaining: dev.7 Morphe Manager patch-only test, launch and actual Stories/Spotlight feed behavior, Chat ad investigation (native request callback found, no change implemented), UI/accessibility smoke tests, and owner approval for stable promotion after verification. No account security or entitlement bypass, no phone install. Main remains unchanged.
+- [ ] Remaining: dev.7 Morphe Manager patch-only test, launch and actual Stories/Spotlight feed behavior, Chat ad investigation (native request callback found, no change implemented), UI/accessibility smoke tests, and final release review. No account security or entitlement bypass, no phone install. Main remains unchanged.
+
+## Stable release review — 2026-12-30
+
+All 29 fixture tests passed again at b1e445a. Only documentation and verification tools changed since the dev.7 tag. Keep PR #16 in draft until the dev.7 phone report and runtime results are documented. Record launch/reopen, camera, chat, Quick Cut, theme rendering and feed scrolling. Record ad observations separately. Chat ad removal is outside this candidate.
