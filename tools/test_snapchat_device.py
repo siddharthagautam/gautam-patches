@@ -16,10 +16,10 @@ class DeviceTests(unittest.TestCase):
                 diagnose(run)
             run.assert_called_once_with("devices", "-l")
 
-    def report(self, version):
+    def report(self, version, version_code=332472):
         run = Mock(side_effect=[
-            self.row, "37", "package:app.morphe.manager\n",
-            f"versionName={version}\nversionCode=332472 minSdk=28",
+            self.row, "37",
+            f"versionName={version}\nversionCode={version_code} minSdk=28",
             " reason=4 subreason=5\n reason=6\n reason=1",
             "versionName=2.13.0\nversionCode=123", ""])
         out = StringIO()
@@ -27,7 +27,12 @@ class DeviceTests(unittest.TestCase):
             result = diagnose(run)
         for call in run.call_args_list[1:]:
             self.assertEqual(call.args[:3], ("-t", "5", "shell"))
-            self.assertTrue(call.args[3].startswith(("getprop ", "pm list ", "dumpsys ")))
+            command = call.args[3]
+            if command != "getprop ro.build.version.sdk":
+                self.assertIn(command.split(" | ")[0], {
+                    f"dumpsys {query} {pkg}" for query in ("package", "activity exit-info")
+                    for pkg in ("com.snapchat.android", "app.morphe.manager")
+                })
         return result, out.getvalue()
 
     def test_redacted_summary(self):
@@ -39,4 +44,17 @@ class DeviceTests(unittest.TestCase):
         self.assertIn("Crash status unknown", text)
 
     def test_version_mismatch(self):
-        self.assertEqual(self.report("14.37.0.56")[0], 1)
+        code, text = self.report("14.37.0.56", 2147483647)
+        self.assertEqual(code, 1)
+        self.assertIn("14.35.1.0 (332472)", text)
+        self.assertIn("app.morphe.manager", text)
+
+    def test_matching_name_with_different_code(self):
+        self.assertEqual(self.report("14.35.1.0", 2147483647)[0], 1)
+
+    def test_missing_manager(self):
+        run = Mock(side_effect=[self.row, "37", "versionName=14.35.1.0 versionCode=332472",
+                                " reason=1", ""])
+        with redirect_stdout(StringIO()) as out:
+            self.assertEqual(diagnose(run), 1)
+        self.assertIn("app.morphe.manager version unavailable", out.getvalue())

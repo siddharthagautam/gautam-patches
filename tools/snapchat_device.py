@@ -22,12 +22,8 @@ def diagnose(run):
     if not sdk.isdecimal():
         raise ValueError("Could not read Android API level.")
     print("Android API", sdk)
-    packages = shell("pm list packages morphe")
-    managers = sorted(set(re.findall(r"^package:([\w.]*morphe[\w.]*)\s*$", packages, re.M)))
-    if not managers:
-        print("No visible package containing morphe.")
-    ok = bool(managers)
-    for package in [PACKAGE, *managers]:
+    ok = True
+    for package in (PACKAGE, "app.morphe.manager"):
         info = shell(f"dumpsys package {package} | grep -E '^[ ]*version(Name|Code)='")
         names = set(re.findall(r"versionName=([A-Za-z0-9._+-]+)(?=\s|$)", info))
         codes = set(re.findall(r"versionCode=(\d+)", info))
@@ -37,7 +33,8 @@ def diagnose(run):
             continue
         print(package, next(iter(names)), next(iter(codes)))
         if package == PACKAGE and (names != {VERSION} or codes != {VERSION_CODE}):
-            print("Snapchat version mismatch. Stop before patching.")
+            print(f"Installed build differs from {VERSION} ({VERSION_CODE}). "
+                  "Do not use it as patch input. Verify a separate original APK with preflight.")
             ok = False
         # Filter on the device. No logcat, screens, messages, or exit descriptions in the report.
         history = shell(f"dumpsys activity exit-info {package} | grep -oE ' reason=[0-9]+'")
