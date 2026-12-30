@@ -1,6 +1,15 @@
 # Snapchat development — post-v1.1.0
 Updated: 2026-12-30
 
+## 14.37.0.56 support required before v1.2.0 (2026-12-30)
+
+- [x] Owner expanded the release scope to include 14.37.0.56 while retaining 14.35.1.0. Keep PR #16 in draft. No 14.37 compatibility entry yet. The phone's reported 2147483647 is not a verified original version code.
+- [x] Added read-only candidate inspection for standalone APK and APKM. Run `python -B tools/snapchat_candidate.py "path/to/original.apkm"` or pass a standalone APK. Requires Android SDK build-tools and Java. Use `--build-tools` for a nonstandard SDK path. Each APK must verify against the pinned certificate, package and version. Inventory reports base and input hashes, split names, resource fingerprint, DEX count and manifest target counts. It cannot prove split completeness or patch compatibility.
+- [x] 47 Python tests passed. Android SDK 36.0.0 synthetic test rejected an unrelated signer. A separate fixture-only run with its own expected package and certificate read the signed base and ARM64 split. No real 14.37 APK was available.
+- [ ] Obtain the original 14.37.0.56 file. Verify the actual variant and required splits. Test Morphe input handling. Never commit APKs, derived resources or signing material.
+- [ ] Independently map dark and accent resources, preservation encoding, Quick Cut layout and text, permission counts, Direct Share targets and fixed-slot feed method. Do not reuse 14.35 offsets or code locations without verification. Keep separate compatibility per patch if coverage differs.
+- [ ] Compare original and patched outputs for individual and combined selections on both builds. Verify DEX changes independently, repeat Manager signing and controlled runtime checks for the new target before stable.
+
 ## Baseline / guardrails
 - Stable release remains **v1.1.0**; do not merge to `main`, tag or publish a stable release without explicit owner approval.
 - Scope new patch code to `patches/src/main/kotlin/app/gautam/patches/snapchat/`. Preserve all 11 Vaporgram patches, QR Scanner patch, and their extension code unchanged.
