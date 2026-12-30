@@ -1,6 +1,8 @@
 import copy
+from io import BytesIO
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 import snapchat_verify_output as verifier
 
 from snapchat_verify_output import (
@@ -36,6 +38,69 @@ class PaletteTests(unittest.TestCase):
     def test_changed_alpha_rejected(self):
         with self.assertRaises(ValueError):
             verifier.expected_table(self.original[:3] + bytes(1) + self.original[4:], None, "Sky")
+
+    def test_all_palette_pairs(self):
+        for name, pixel in {"OLED black": "000000", "Graphite": "101010",
+                            "Midnight blue": "20100b", "Deep slate": "201810"}.items():
+            for accent in verifier.ACCENTS:
+                with self.subTest(name=name, accent=accent):
+                    buttons = verifier.expected_table(self.original, None, accent)[:16]
+                    self.assertEqual(verifier.expected_table(self.original, name, accent),
+                                     buttons + bytes.fromhex((pixel + "ff") * 3 + "1234"))
+
+
+@patch.object(verifier, "check_resources", lambda path: None)
+class ArchiveTests(unittest.TestCase):
+    def setUp(self):
+        self.source = {"resources.arsc": b"table", "lib/arm64-v8a/liba.so": b"native",
+                       "lib/armeabi-v7a/liba.so": b"other", "assets/data": b"data",
+                       "META-INF/MANIFEST.MF": b"original"}
+        self.output = dict(self.source)
+        del self.output["lib/armeabi-v7a/liba.so"]
+        self.output.update({"META-INF/MANIFEST.MF": b"new", "META-INF/CERT.RSA": b"sig"})
+
+    @staticmethod
+    def archive(entries):
+        buf = BytesIO()
+        with ZipFile(buf, "w") as apk:
+            for name, data in entries.items():
+                apk.writestr(name, data)
+        return buf
+
+    def verify(self, arm64=True, resigned=True):
+        verifier.check_archives(self.archive(self.source), self.archive(self.output),
+                                None, False, arm64_only=arm64, resigned=resigned)
+
+    def test_resigned_arm64(self):
+        self.verify()
+        with self.assertRaisesRegex(ValueError, "removed"):
+            self.verify(False)
+
+    def test_signature_replacement_requires_opt_in(self):
+        with self.assertRaisesRegex(ValueError, "added"):
+            self.verify(resigned=False)
+
+    def test_retained_other_abi(self):
+        self.output["lib/armeabi-v7a/liba.so"] = b"other"
+        with self.assertRaisesRegex(ValueError, "stripped"):
+            self.verify()
+
+    def test_keep_arm64(self):
+        self.output["lib/arm64-v8a/liba.so"] = b"changed"
+        with self.assertRaisesRegex(ValueError, "change"):
+            self.verify()
+        del self.output["lib/arm64-v8a/liba.so"]
+        with self.assertRaisesRegex(ValueError, "removed"):
+            self.verify()
+
+    def test_reject_non_signature_additions(self):
+        for name in ("META-INF/services/extra.RSA", "classes2.dex", "assets/data.SF"):
+            with self.subTest(name=name), self.assertRaisesRegex(ValueError, "added"):
+                self.output[name] = b"unexpected"
+                try:
+                    self.verify()
+                finally:
+                    del self.output[name]
 
 
 class PreservationTests(unittest.TestCase):

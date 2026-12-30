@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify unsigned Snapchat patch output against the original APK.
+"""Verify Snapchat patch payloads against the original APK.
 
 This does not patch, sign or install any APK. For the original signer and
 package validation, run snapchat_preflight.py separately before patching.
@@ -119,7 +119,8 @@ def signature_entry(name):
                                  or leaf.upper().endswith((".SF", ".RSA", ".DSA", ".EC")))
 
 
-def check_archives(original, patched, color, quick_cut, accent=None, privacy=(), feed_ads=False):
+def check_archives(original, patched, color, quick_cut, accent=None, privacy=(), feed_ads=False,
+                   arm64_only=False, resigned=False):
     check_resources(original)
     with ZipFile(original) as src, ZipFile(patched) as dst:
         source = {x.filename: x for x in src.infolist()}
@@ -136,11 +137,21 @@ def check_archives(original, patched, color, quick_cut, accent=None, privacy=(),
             allowed |= {name for name in source if re.fullmatch(r"classes(?:\d+)?\.dex", name)}
             allowed |= {"assets/dexopt/baseline.prof", "assets/dexopt/baseline.profm"}
             extra = {"classes12.dex", "assets/art-profile/baseline.prof"}
-        if (source.keys() - target.keys()) - {k for k in source if signature_entry(k)}:
+        stripped = set()
+        if arm64_only:
+            stripped = {k for k in source if re.fullmatch(r"lib/(?:armeabi-v7a|x86|x86_64)/[^/]+\.so", k)}
+            if not any(re.fullmatch(r"lib/arm64-v8a/[^/]+\.so", k) for k in source):
+                raise ValueError("Missing original ARM64 libraries")
+            if stripped & target.keys():
+                raise ValueError("Expected all non-ARM64 libraries to be stripped")
+        # Re-signing can replace the v1 signature files, including MANIFEST.MF.
+        # This comparison does not establish the identity of the output signer.
+        if (source.keys() - target.keys()) - stripped - {k for k in source if signature_entry(k)}:
             raise ValueError("Unexpected removed APK entries")
-        if (target.keys() - source.keys()) - extra:
+        signatures = {k for k in target if signature_entry(k)} if resigned else set()
+        if (target.keys() - source.keys()) - extra - signatures:
             raise ValueError("Unexpected added APK entries")
-        for name in (source.keys() & target.keys()) - allowed:
+        for name in (source.keys() & target.keys()) - allowed - signatures:
             if (source[name].CRC, source[name].file_size) != (target[name].CRC, target[name].file_size):
                 raise ValueError(f"Unexpected APK entry change: {name}")
             # Compare the uncompressed payloads, not just CRC metadata.
@@ -214,6 +225,10 @@ def main(argv=None):
     parser.add_argument("--color", choices=PRESETS)
     parser.add_argument("--accent", choices=ACCENTS)
     parser.add_argument("--quick-cut", action="store_true")
+    parser.add_argument("--resigned", action="store_true",
+                        help="Allow replacement v1 signature files. Verify signing separately.")
+    parser.add_argument("--arm64-only", action="store_true",
+                        help="Expect removal of all armeabi-v7a, x86 and x86_64 .so files.")
     parser.add_argument("--privacy", choices=PRIVACY, action="append", default=[])
     parser.add_argument("--feed-ads", action="store_true", help="Verify non-DEX resources only. Run VerifyFeedAds.java separately.")
     parser.add_argument("--aapt", default=shutil.which("aapt2"))
@@ -230,11 +245,12 @@ def main(argv=None):
             check_manifest(parse_tree(dump_xml(args.aapt, args.original, "AndroidManifest.xml")),
                            parse_tree(dump_xml(args.aapt, args.patched, "AndroidManifest.xml")),
                            args.privacy)
-        check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent, args.privacy, args.feed_ads)
+        check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent,
+                       args.privacy, args.feed_ads, args.arm64_only, args.resigned)
     except (OSError, ValueError, BadZipFile, subprocess.SubprocessError) as exc:
         print(f"OUTPUT VERIFICATION FAILED: {exc}", file=sys.stderr)
         return 1
-    print("OUTPUT VERIFIED: expected resources and manifest; unrelated payloads unchanged.")
+    print("Expected resources and manifest verified. APK signatures are not checked.")
     if args.feed_ads:
         print("Feed-ad DEX/profile changes require separate bytecode verification.")
     print("Runtime behavior and account safety are not verified.")

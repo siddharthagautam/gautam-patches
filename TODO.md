@@ -18,13 +18,13 @@ Updated: 2026-12-30
 ## Verification checklist
 - [x] Located the previously provided standalone Snapchat APK **14.35.1.0 (332472)**. Package/version, signer and exact resource bytes verified; do not distribute APK.
 - [x] Applied dev.1 in Morphe Desktop 2.6.3 on the original APK in six unsigned configurations. All patch applications succeeded; five strict output checks passed, Quick Cut alone failed due to resource rebuilding. See follow-up below; See subsequent Manager results below.
-- [ ] Confirm the device is connected with `adb devices -l`; capture Android version, installed Snapchat package version, and safe backup/recovery plan. The ChatGPT execution environment currently has **no ADB binary or direct phone connection**, so on-device testing has **not** occurred.
+- [ ] Confirm the device is connected with `adb devices -l`; capture Android version, installed Snapchat package version, and safe backup/recovery plan. Local ADB transport remains unavailable in the managed session. See the latest release review.
 - [ ] Test both existing features visually and for crash-free startup, camera, chat, editing and app reopen in a controlled setup.
 - [ ] Investigate additional **presentation-only** changes: local promotional banners/upsell buttons, OLED theme consistency, visual clutter and optional UI toggles. Only implement where specific resources and safety are verified; do not suppress consent, security, reporting or critical controls.
 - [ ] For any advertising change, distinguish locally decorative placements from dynamic/server-delivered ads; do not promise all ads can be removed.
 - [x] Added preflight and strict output verification tests (17 fixture tests passed); 12 non-Snapchat metadata records unchanged through dev.2, full bundle built.
 - [ ] Reconfirm supported versions after any Snapchat update; never broaden `Compatibility` without APK-level tests.
-- [ ] Obtain explicit approval **before** merging to `main` or publishing stable.
+- [x] Owner approved v1.2.0 conditional on passing the release gate.
 
 ## ChapChap reference review (2026-12-27)
 - [x] Reviewed [published patch metadata](https://github.com/AP-Dro1d/ChapChap/blob/main/patches-list.json), [README](https://github.com/AP-Dro1d/ChapChap/blob/main/README.md), [release v1.1.1](https://github.com/AP-Dro1d/ChapChap/releases/tag/v1.1.1), and [author's test report](https://github.com/AP-Dro1d/ChapChap/blob/main/TEST_REPORT.md).
@@ -69,7 +69,7 @@ ChapChap advertises ghost read receipts, screenshot detection/notification suppr
 - [x] Verified generated dev patch list: 14 total; both Snapchat patches retain 14.35.1.0 (332472), OLED shows all four choices, and all 12 non-Snapchat metadata entries are identical to stable v1.1.0. APK patching subsequently tested as documented below; device tests pending.
 
 ## On-device test checklist
-The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) is held as a draft to avoid accidental release while the device is unavailable. The original approval covers the earlier scope. Review the added accent feature before stable promotion.
+The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) is held as a draft to avoid accidental release while the device is unavailable. Approval covers dev.7 subject to successful testing, including the accent feature.
 
 1. On the ADB host, confirm the authorized device is available (`adb devices -l`). Do not post serials or private account data in public issues.
 2. Use a legitimately obtained **standalone original Snapchat 14.35.1.0 (332472) APK**. Run `python3 tools/snapchat_preflight.py /path/to/original.apk` with Android SDK build-tools installed. Stop if package, version, signer or resource hash differs.
@@ -160,7 +160,7 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 
 ## [v1.2.0-dev.7](https://github.com/siddharthagautam/gautam-patches/releases/tag/v1.2.0-dev.7) — standalone preservation and experimental feed ad reduction
 
-- [x] [CI passed](https://github.com/siddharthagautam/gautam-patches/actions/runs/52173329222). Bundle SHA-256 `440cd03a4cf0930b645bc7abf53ca602937f11d63611ad3e2cfe3c01fbe17c07`. Ten Snapchat patches and all 12 other records unchanged versus stable v1.1.0.
+- [x] [CI passed](https://github.com/siddharthagautam/gautam-patches/actions/runs/52173329222). Bundle SHA-256 `440cd03a4cf0930b645bc7abf53ca602937f11d63611ad3e2cfe3c01fbe17c07`. Ten Snapchat patches. All 12 other records are unchanged versus stable v1.1.0.
 - [x] Fixed broad table rewriting in standalone Quick Cut and each of the six manifest controls. A hidden dependency finalizes after all patches: when the table hash equals the original, change one opaque color value's type from Android RGB8 (0x1d) to ARGB8 (0x1c), keeping all four identical color bytes. This makes Morphe carry the table through its raw-resource output path. If a palette patch has already modified the table, no encoding change is needed. The original table is preserved apart from precisely this one type byte; the aapt2 resource dump of the actual Quick Cut output is identical to the original. This workaround is specific to the verified APK/patcher behavior and should be revisited if upstream fixes its table encoder.
 - [x] Added optional **Reduce fixed-slot feed ads**. ChapChap's [ad-gate implementation](https://github.com/AP-Dro1d/ChapChap/blob/main/patches/src/main/kotlin/fr/josselinonduty/snapchat/ads/DisableAdsPatch.kt) provided a search lead; independent APK inspection located two calls in the fixed-slot insertion method marked `FixedSlotAdInsertionDataSourceV2` and `SPOTLIGHT_FEED`. The Gautam patch keeps shared gate evaluation and changes only these two local consumer results to false, selecting the existing no-ad branch. No upstream hooks, telemetry blocking, native Chat request callback or server-response modifications are included. Exact class, method, signature, anchors, call indices and result registers are guarded. Other placements may remain. No guarantee of Stories, Spotlight or Chat removal in actual use.
 - [x] 29 fixture tests passed. Eleven actual Morphe Desktop APK comparisons passed: Quick Cut alone, six manifest patches individually, all six without palette, all nine prior patches, feed ads alone, all ten combined. The last two also passed DEX comparison with `tools/VerifyFeedAds.java` (93,821 classes, 378,842 implemented methods, exactly one intended method changed by two instructions, no other differences in the compared instruction sequences and operands). Branch destinations checked in the modified method. Baseline profiles and DEX packing may change as expected; the verifier is not an exhaustive comparison of all DEX metadata or runtime behavior. Run the Python verifier with `--feed-ads` together with the relevant resource flags, then `java -Xmx3g -cp morphe-desktop.jar tools/VerifyFeedAds.java original.apk patched.apk`.
@@ -169,3 +169,12 @@ The stable PR [#16](https://github.com/siddharthagautam/gautam-patches/pull/16) 
 ## Stable release review — 2026-12-30
 
 All 29 fixture tests passed again at b1e445a. Only documentation and verification tools changed since the dev.7 tag. Keep PR #16 in draft until the dev.7 phone report and runtime results are documented. Record launch/reopen, camera, chat, Quick Cut, theme rendering and feed scrolling. Record ad observations separately. Chat ad removal is outside this candidate.
+
+
+### Windows verification follow-up (2026-12-30)
+
+- [x] At f8dc4ab, all ten distinct Snapchat entries share the standalone 14.35.1.0 (332472) target and certificate. Only OLED and Quick Cut are enabled by default. All 11 Vaporgram and one QR Scanner records match v1.1.0 exactly. No source changes outside Snapchat under patches/ or extensions/ since stable.
+- [x] Reconfirmed dev.7 release CI success (52173329222). Compiled VerifyFeedAds.java with the available Morphe Desktop 1.16.0 JAR. Local Gradle could not resolve services.gradle.org for the uncached 9.9.3 distribution. No fresh APK or DEX comparison was run.
+- [x] 38 Python tests passed, including all 16 palette pairs, archive checks and mocked device reports. Run `python -B -m unittest discover -s tools`. For signed Manager output stripped to ARM64, add `--arm64-only --resigned` to the output verifier with the actual selection flags. Only use these options when applicable. Verify the output signature separately. Feed changes still require VerifyFeedAds.java.
+- [ ] Both Windows ADB clients failed to reach the local daemon. On the connected PC run `adb.exe devices -l` then `python -B tools/snapchat_device.py`. Only share the second command's summary. It selects one authorized SM-S948 device by transport ID and reports package versions and retained process exits. Historical exits can predate dev.7. No readable records means unknown.
+- [ ] Current phone versions, crash status, dev.7 Manager patch/sign report, launch/reopen, camera, Quick Cut, OLED and accent rendering, and feed behavior remain unverified. Record Stories and Spotlight separately. Do not access private conversations. No install, uninstall or data reset authorized. Keep PR #16 in draft and v1.1.0 stable until verification passes.
