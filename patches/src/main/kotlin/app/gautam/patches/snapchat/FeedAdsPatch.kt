@@ -2,6 +2,7 @@ package app.gautam.patches.snapchat
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.patch.patch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -17,12 +18,15 @@ val reduceFixedSlotAds = patch(
 ) {
     compatibleWith(snapchatBuild)
     execute {
-        // Exact 14.35.1.0 class and method, independently inspected from the supported APK.
+        val newer = packageMetadata.versionName == SNAP_1437
+        val slot = if (newer) "Lvg0;" else "Ltg0;"
+        val signature = listOf(if (newer) "Lyeh0;" else "Llii0;", slot, slot)
+        val gateArgs = listOf(slot, if (newer) "Lyai;" else "Lfxi;")
         // Keep the original gate evaluation, changing only its two local consumer results.
-        val owner = mutableClassDefBy("Lcd0;")
+        val owner = mutableClassDefBy(if (newer) "Led0;" else "Lcd0;")
         val method = owner.methods.single {
-            it.name == "a" && it.returnType == "Lo5s;" &&
-                it.parameterTypes.map { type -> type.toString() } == listOf("Llii0;", "Ltg0;", "Ltg0;")
+            it.name == "a" && it.returnType == (if (newer) "Lr3r;" else "Lo5s;") &&
+                it.parameterTypes.map { type -> type.toString() } == signature
         }
         val impl = requireNotNull(method.implementation)
         val code = impl.instructions
@@ -36,9 +40,9 @@ val reduceFixedSlotAds = patch(
         val calls = code.indices.filter { index ->
             val insn = code[index]
             val ref = (insn as? ReferenceInstruction)?.reference as? MethodReference
-            insn.opcode == Opcode.INVOKE_VIRTUAL && ref?.definingClass == "Lnn0;" &&
+            insn.opcode == Opcode.INVOKE_VIRTUAL && ref?.definingClass == (if (newer) "Lkn0;" else "Lnn0;") &&
                 ref.name == "b" && ref.returnType == "Z" &&
-                ref.parameterTypes.map { it.toString() } == listOf("Ltg0;", "Lfxi;")
+                ref.parameterTypes.map { it.toString() } == gateArgs
         }
         require(calls == listOf(82, 94)) { "Unexpected fixed-slot ad gate calls." }
         val registers = listOf(5, 4)

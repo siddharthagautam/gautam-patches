@@ -5,6 +5,7 @@ This does not patch, sign or install any APK. For the original signer and
 package validation, run snapchat_preflight.py separately before patching.
 """
 import argparse
+from typing import NamedTuple
 import re
 import shutil
 import subprocess
@@ -15,9 +16,11 @@ from zipfile import ZipFile, BadZipFile
 from snapchat_preflight import OFFSETS, QUICK_CUT, check_resources
 
 PRESETS = {"OLED black": 0x000000, "Graphite": 0x101010,
-           "Midnight blue": 0x0B1020, "Deep slate": 0x101820}
+           "Midnight blue": 0x0B1020, "Deep slate": 0x101820,
+           "Dark plum": 0x180F1C, "Forest": 0x091813}
 ACCENTS = {"Sky": 0x56D6FF, "Mint": 0x62E6B0,
-           "Lavender": 0xC3ABFF, "Peach": 0xFFAA83}
+           "Lavender": 0xC3ABFF, "Peach": 0xFFAA83,
+           "Rose": 0xFFACCB, "Aqua": 0x60E9F0, "Lime": 0xC5EF71}
 ACCENT_OFFSETS = (63_036_652, 63_037_352, 63_038_688, 63_039_352)
 OFFER_TEXT_ID = "@0x7f133938"
 TEXT_ATTR = "0x0101014f"
@@ -25,6 +28,24 @@ VISIBILITY_ATTR = "0x010100dc"
 WIDTH_ATTR = "0x010100f4"
 HEIGHT_ATTR = "0x010100f5"
 CONSTRAINT_LAYOUT = "androidx.constraintlayout.widget.ConstraintLayout"
+
+
+class Merge(NamedTuple):
+    digest: str
+    dark: tuple
+    accents: tuple
+    layout: str
+
+
+# Use the verified unpatched full merge for comparisons, never an individual split.
+MERGES = {
+    "raw": Merge("0328d007396e6f59597c14d6edb39eccd09b1a3b18576c3241faa3aaea95c675",
+                 (22594760, 35610256, 35612484), (35610064, 35610860, 35612292, 35613052),
+                 "res/PL2.xml"),
+    "normalized": Merge("5dc879e636f7218816e502fe6b85e690081dc6f8fa86993904400497fe9d8d65",
+                        (22700224, 35715720, 35717948), (35715528, 35716324, 35717756, 35718516),
+                        "res/layout/PL2.xml"),
+}
 
 
 def dump_xml(aapt, apk, member):
@@ -66,16 +87,16 @@ def parse_tree(text):
     return roots[0]
 
 
-def offer_node(node):
+def offer_node(node, text_id):
     children = node["children"]
     return (node["tag"] == "FrameLayout" and len(children) == 1
-            and children[0]["attrs"].get(TEXT_ATTR) == OFFER_TEXT_ID)
+            and children[0]["attrs"].get(TEXT_ATTR) == text_id)
 
 
-def check_quick_cut(original, patched):
+def check_quick_cut(original, patched, text_id=OFFER_TEXT_ID):
     if original["tag"] != CONSTRAINT_LAYOUT or patched["tag"] != CONSTRAINT_LAYOUT:
         raise ValueError("Unexpected Quick Cut layout root")
-    indices = [i for i, node in enumerate(original["children"]) if offer_node(node)]
+    indices = [i for i, node in enumerate(original["children"]) if offer_node(node, text_id)]
     if len(indices) != 1:
         raise ValueError("Expected one original Quick Cut offer")
     index = indices[0]
@@ -91,20 +112,20 @@ def check_quick_cut(original, patched):
         raise ValueError("Quick Cut has unrelated layout changes")
 
 
-def expected_table(original, preset, accent=None, preserve=False):
+def expected_table(original, preset, accent=None, preserve=False, merge=None):
     table = bytearray(original)
     if preset is not None:
         rgb = PRESETS[preset].to_bytes(3, "little")
-        for offset in OFFSETS:
+        for offset in (merge.dark if merge else OFFSETS):
             table[offset:offset + 3] = rgb
     if accent is not None:
         rgb = ACCENTS[accent].to_bytes(3, "little")
-        for offset in ACCENT_OFFSETS:
+        for offset in (merge.accents if merge else ACCENT_OFFSETS):
             if table[offset:offset + 4] != bytes.fromhex("00fcffff"):
                 raise ValueError("Unexpected accent color or alpha")
             table[offset:offset + 3] = rgb
     if preserve and preset is None and accent is None:
-        offset = 43_421_855
+        offset = (merge.dark if merge else OFFSETS)[0] - 1
         if table[offset - 3:offset + 5] != bytes.fromhex("0800001d121212ff"):
             raise ValueError("Unexpected opaque color encoding")
         table[offset] = 0x1c
@@ -120,8 +141,11 @@ def signature_entry(name):
 
 
 def check_archives(original, patched, color, quick_cut, accent=None, privacy=(), feed_ads=False,
-                   arm64_only=False, resigned=False):
-    check_resources(original)
+                   arm64_only=False, resigned=False, merge=None):
+    if merge:
+        check_resources(original, merge.digest, merge.dark, merge.layout)
+    else:
+        check_resources(original)
     with ZipFile(original) as src, ZipFile(patched) as dst:
         source = {x.filename: x for x in src.infolist()}
         target = {x.filename: x for x in dst.infolist()}
@@ -131,7 +155,7 @@ def check_archives(original, patched, color, quick_cut, accent=None, privacy=(),
         if quick_cut or privacy:
             allowed.add("AndroidManifest.xml")
         if quick_cut:
-            allowed.add(QUICK_CUT)
+            allowed.add(merge.layout if merge else QUICK_CUT)
         extra = set()
         if feed_ads:
             allowed |= {name for name in source if re.fullmatch(r"classes(?:\d+)?\.dex", name)}
@@ -146,6 +170,9 @@ def check_archives(original, patched, color, quick_cut, accent=None, privacy=(),
                 raise ValueError("Expected all non-ARM64 libraries to be stripped")
         # Re-signing can replace the v1 signature files, including MANIFEST.MF.
         # This comparison does not establish the identity of the output signer.
+        # apksigner removes the original source stamp when signing with a different key.
+        if resigned and "stamp-cert-sha256" in source and source["stamp-cert-sha256"].file_size == 32:
+            stripped.add("stamp-cert-sha256")
         if (source.keys() - target.keys()) - stripped - {k for k in source if signature_entry(k)}:
             raise ValueError("Unexpected removed APK entries")
         signatures = {k for k in target if signature_entry(k)} if resigned else set()
@@ -163,7 +190,7 @@ def check_archives(original, patched, color, quick_cut, accent=None, privacy=(),
                         raise ValueError(f"Unexpected APK payload change: {name}")
                     if not chunk:
                         break
-        expected = expected_table(src.read("resources.arsc"), color, accent, preserve=bool(quick_cut or privacy))
+        expected = expected_table(src.read("resources.arsc"), color, accent, preserve=bool(quick_cut or privacy), merge=merge)
         if dst.read("resources.arsc") != expected:
             raise ValueError("Resource table differs beyond the selected color bytes")
 
@@ -176,10 +203,12 @@ PRIVACY = {
     "background-location": ["android.permission.ACCESS_BACKGROUND_LOCATION"],
     "media-location": ["android.permission.ACCESS_MEDIA_LOCATION"],
     "direct-share": [],
+    "promoted": ["android.permission.POST_PROMOTED_NOTIFICATIONS"],
+    "full-screen": ["android.permission.USE_FULL_SCREEN_INTENT"],
 }
 
 
-def check_manifest(original, patched, options):
+def check_manifest(original, patched, options, merge=None):
     """Remove only requested declarations from a reference tree before comparing."""
     from collections import Counter
     from copy import deepcopy
@@ -188,7 +217,7 @@ def check_manifest(original, patched, options):
     shortcuts = "android.app.shortcuts"
     chooser = "android.service.chooser.chooser_target_service"
     if "direct-share" in options:
-        names.update({shortcuts: 302, chooser: 1})
+        names.update({shortcuts: 309 if merge else 302, chooser: 1})
     found = Counter()
 
     def prune(parent):
@@ -201,7 +230,7 @@ def check_manifest(original, patched, options):
             share = (parent["tag"] in ("activity", "activity-alias")
                      and node["tag"] == "meta-data" and name in (shortcuts, chooser))
             if name in names and (share or permission) and not node["children"]:
-                if name == shortcuts and attrs.get("0x01010025") != "@0x7f160139":
+                if name == shortcuts and attrs.get("0x01010025") != ("@0x7f160138" if merge else "@0x7f160139"):
                     raise ValueError("Unexpected shortcuts resource")
                 if name == chooser and '"com.snap.shortcuts.list.SnapChooserTargetService"' not in attrs.get("0x01010024", ""):
                     raise ValueError("Unexpected Direct Share service")
@@ -224,6 +253,8 @@ def main(argv=None):
     parser.add_argument("patched", type=Path)
     parser.add_argument("--color", choices=PRESETS)
     parser.add_argument("--accent", choices=ACCENTS)
+    parser.add_argument("--merge-1437", choices=MERGES,
+                        help="Compare against an unpatched full 14.37.0.56 APKM merge.")
     parser.add_argument("--quick-cut", action="store_true")
     parser.add_argument("--resigned", action="store_true",
                         help="Allow replacement v1 signature files. Verify signing separately.")
@@ -238,15 +269,18 @@ def main(argv=None):
             raise ValueError("Specify at least one applied patch")
         if not args.aapt:
             raise ValueError("aapt2 is required")
+        merge = MERGES.get(args.merge_1437)
+        layout = merge.layout if merge else QUICK_CUT
         if args.quick_cut:
-            check_quick_cut(parse_tree(dump_xml(args.aapt, args.original, QUICK_CUT)),
-                            parse_tree(dump_xml(args.aapt, args.patched, QUICK_CUT)))
+            check_quick_cut(parse_tree(dump_xml(args.aapt, args.original, layout)),
+                            parse_tree(dump_xml(args.aapt, args.patched, layout)),
+                            "@0x7f133927" if merge else OFFER_TEXT_ID)
         if args.quick_cut or args.privacy:
             check_manifest(parse_tree(dump_xml(args.aapt, args.original, "AndroidManifest.xml")),
                            parse_tree(dump_xml(args.aapt, args.patched, "AndroidManifest.xml")),
-                           args.privacy)
+                           args.privacy, merge)
         check_archives(args.original, args.patched, args.color, args.quick_cut, args.accent,
-                       args.privacy, args.feed_ads, args.arm64_only, args.resigned)
+                       args.privacy, args.feed_ads, args.arm64_only, args.resigned, merge)
     except (OSError, ValueError, BadZipFile, subprocess.SubprocessError) as exc:
         print(f"OUTPUT VERIFICATION FAILED: {exc}", file=sys.stderr)
         return 1

@@ -1,6 +1,7 @@
 package app.gautam.patches.snapchat
 
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.resourceXml
 
 @Suppress("unused")
@@ -11,7 +12,7 @@ val hideQuickCutLensOffer = patch(
     compatibleWith(snapchatBuild)
     dependsOn(preserveSnapchatResourceTable)
     execute {
-        resourceXml("res/PL2.xml").use { layout ->
+        resourceXml(tableProfile(resourceFile("resources.arsc").length().toInt()).quickCut).use { layout ->
             val root = layout.root
             require(root.tag == "androidx.constraintlayout.widget.ConstraintLayout") {
                 "Quick Cut has an unexpected root layout."

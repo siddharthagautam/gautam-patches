@@ -1,11 +1,12 @@
 package app.gautam.patches.snapchat
 
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceXml
 
-private fun permissionPatch(title: String, summary: String, vararg permissions: String) =
+private fun permissionPatch(title: String, summary: String, vararg permissions: String, bundleOnly: Boolean = false) =
     patch(name = title, description = summary, default = false) {
-        compatibleWith(snapchatBuild)
+        compatibleWith(if (bundleOnly) snapchatBundle else snapchatBuild)
         dependsOn(preserveSnapchatResourceTable)
         execute {
             resourceXml("AndroidManifest.xml").use { manifest ->
@@ -74,12 +75,13 @@ val directShare = patch(
             val app = manifest.root.children.single { it.tag == "application" }
             val metadata = app.children.filter { it.tag == "activity" || it.tag == "activity-alias" }
                 .flatMap { it.children }.filter { it.tag == "meta-data" }
-            // On 14.35.1.0 the shortcuts resource contains only three share-target entries.
+            // On both targets the shortcuts resource contains only three share-target entries.
             val shortcuts = metadata.filter { it.attribute("android:name") == "android.app.shortcuts" }
             val chooser = metadata.single {
                 it.attribute("android:name") == "android.service.chooser.chooser_target_service"
             }
-            require(shortcuts.size == 302 &&
+            val expected = if (packageMetadata.versionName == SNAP_1437) 309 else 302
+            require(shortcuts.size == expected &&
                 shortcuts.map { it.attribute("android:resource") }.distinct().size == 1 &&
                 chooser.attribute("android:value") == "com.snap.shortcuts.list.SnapChooserTargetService") {
                 "Unexpected Direct Share metadata."
@@ -89,3 +91,19 @@ val directShare = patch(
         }
     }
 }
+
+@Suppress("unused")
+val promotedNotifications = permissionPatch(
+    "Remove promoted notification permission",
+    "Opt out of promoted ongoing notifications. Live updates may lose prominence.",
+    "android.permission.POST_PROMOTED_NOTIFICATIONS",
+    bundleOnly = true,
+)
+
+@Suppress("unused")
+val fullScreenAlerts = permissionPatch(
+    "Remove full-screen notification permission",
+    "Prevent full-screen notification intents. Incoming calls may no longer open over the lock screen.",
+    "android.permission.USE_FULL_SCREEN_INTENT",
+    bundleOnly = true,
+)

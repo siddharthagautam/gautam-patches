@@ -65,6 +65,14 @@ class CandidateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "certificate"):
             self.bundle(BASE, SPLIT, signers=[SIGNER, SIGNER.replace(CERT, "0" * 64)])
 
+    def test_config_split_inherits_base_version(self):
+        report = self.bundle(BASE, SPLIT.replace("14.37.0.56", ""))
+        self.assertEqual(report["version_code"], "123")
+        with self.assertRaises(ValueError):
+            self.bundle(BASE.replace("14.37.0.56", ""), SPLIT)
+        with self.assertRaises(ValueError):
+            self.bundle(BASE, SPLIT.replace("14.37.0.56", "14.35.1.0"))
+
     def test_wrong_build(self):
         for bad in (BASE.replace("14.37.0.56", "14.35.1.0"), BASE.replace("123", "unknown"),
                     BASE.replace("com.snapchat.android", "example.fixture")):

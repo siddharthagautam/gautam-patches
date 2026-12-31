@@ -1,4 +1,4 @@
-// Verification for the exact supported Snapchat 14.35.1.0 APK.
+// Verification for the Snapchat 14.35.1.0 APK or 14.37.0.56 full merge.
 // Run using the Morphe Desktop JAR (includes dexlib2):
 // java -Xmx3g -cp morphe-desktop.jar tools/VerifyFeedAds.java original.apk patched.apk
 // Compares class and method sets, implemented-method instruction sequences and
@@ -12,7 +12,7 @@ import com.android.tools.smali.dexlib2.iface.reference.*;
 import java.io.File;
 import java.util.*;
 class VerifyFeedAds {
- static final String TARGET="Lcd0;->a(Llii0;Ltg0;Ltg0;)Lo5s;";
+ static final String ORIGINAL="Lcd0;->a(Llii0;Ltg0;Ltg0;)Lo5s;";
  static Map<String,ClassDef> classes(String file)throws Exception{
   var d=DexFileFactory.loadDexContainer(new File(file),null);
   Map<String,ClassDef> result=new HashMap<>();
@@ -62,6 +62,9 @@ class VerifyFeedAds {
   return s.toString();
  }
  public static void main(String[] args)throws Exception{
+  if(args.length<2 || args.length>3 || (args.length==3 && !args[2].equals("14.37.0.56")))
+   throw new IllegalArgumentException("original.apk patched.apk [14.37.0.56]");
+  String target=args.length==3?"Led0;->a(Lyeh0;Lvg0;Lvg0;)Lr3r;":ORIGINAL;
   var orig=classes(args[0]);var dst=classes(args[1]);
   if(!orig.keySet().equals(dst.keySet()))throw new Exception("Class list changed");
   int count=0,changed=0;List<String> others=new ArrayList<>();
@@ -74,7 +77,7 @@ class VerifyFeedAds {
     if(n.getImplementation()==null)throw new Exception("Lost implementation "+m);
     count++;
     var old=insns(m);var now=insns(n);
-    if(m.toString().equals(TARGET)){
+    if(m.toString().equals(target)){
      if(now.size()!=old.size()+2||!key(now.get(84)).equals("CONST_4 5 0")||!key(now.get(97)).equals("CONST_4 4 0"))throw new Exception("Expected exact two instructions not found");
      checkBranches(old,now);
      now.remove(97);now.remove(84);changed++;

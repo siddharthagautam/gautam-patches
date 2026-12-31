@@ -47,7 +47,9 @@ def identity(badging):
     attrs = dict(re.findall(r"(\w+)='([^']*)'", line))
     code = attrs.get("versionCode", "")
     split = attrs.get("split", "")
-    if attrs.get("name") != PACKAGE or attrs.get("versionName") != CANDIDATE:
+    # Android config splits can inherit the version name from their signed base.
+    version = attrs.get("versionName", "")
+    if attrs.get("name") != PACKAGE or (version != CANDIDATE and not (split and not version)):
         raise ValueError("Wrong package or candidate version")
     if not re.fullmatch(r"[1-9][0-9]{0,9}", code) or int(code) > 2147483647:
         raise ValueError("Invalid version code")

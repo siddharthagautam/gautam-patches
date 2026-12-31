@@ -22,10 +22,10 @@ OFFSETS = (43_421_856, 63_036_820, 63_038_856)
 QUICK_CUT = "res/PL2.xml"
 
 
-def check_resources(path, table_hash=TABLE_HASH, offsets=OFFSETS):
+def check_resources(path, table_hash=TABLE_HASH, offsets=OFFSETS, layout=QUICK_CUT):
     """Verify original resource inputs without unpacking third-party assets."""
     with ZipFile(path) as apk:
-        for member in ("AndroidManifest.xml", "resources.arsc", QUICK_CUT):
+        for member in ("AndroidManifest.xml", "resources.arsc", layout):
             if apk.namelist().count(member) != 1:
                 raise ValueError(f"Expected exactly one {member}")
         with apk.open("resources.arsc") as table:

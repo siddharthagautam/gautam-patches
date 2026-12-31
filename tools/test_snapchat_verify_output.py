@@ -22,7 +22,8 @@ class PaletteTests(unittest.TestCase):
 
     def test_each_accent_alone(self):
         for name, pixels in {"Sky": "ffd656", "Mint": "b0e662",
-                             "Lavender": "ffabc3", "Peach": "83aaff"}.items():
+                             "Lavender": "ffabc3", "Peach": "83aaff",
+                             "Rose": "cbacff", "Aqua": "f0e960", "Lime": "71efc5"}.items():
             with self.subTest(name=name):
                 self.assertEqual(verifier.expected_table(self.original, None, name),
                                  bytes.fromhex((pixels + "ff") * 4) + self.original[16:])
@@ -41,7 +42,8 @@ class PaletteTests(unittest.TestCase):
 
     def test_all_palette_pairs(self):
         for name, pixel in {"OLED black": "000000", "Graphite": "101010",
-                            "Midnight blue": "20100b", "Deep slate": "201810"}.items():
+                            "Midnight blue": "20100b", "Deep slate": "201810",
+                            "Dark plum": "1c0f18", "Forest": "131809"}.items():
             for accent in verifier.ACCENTS:
                 with self.subTest(name=name, accent=accent):
                     buttons = verifier.expected_table(self.original, None, accent)[:16]
@@ -83,6 +85,13 @@ class ArchiveTests(unittest.TestCase):
     def test_retained_other_abi(self):
         self.output["lib/armeabi-v7a/liba.so"] = b"other"
         with self.assertRaisesRegex(ValueError, "stripped"):
+            self.verify()
+
+    def test_resigned_source_stamp(self):
+        self.source["stamp-cert-sha256"] = bytes(32)
+        self.verify()
+        self.source["stamp-cert-sha256"] = bytes(33)
+        with self.assertRaisesRegex(ValueError, "removed"):
             self.verify()
 
     def test_keep_arm64(self):
