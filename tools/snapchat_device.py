@@ -7,6 +7,8 @@ import sys
 
 from snapchat_preflight import PACKAGE, VERSION, VERSION_CODE
 
+ORIGINAL_CODES = {VERSION: VERSION_CODE, "14.37.0.56": "335872"}
+
 
 def diagnose(run):
     rows = run("devices", "-l").splitlines()
@@ -31,11 +33,16 @@ def diagnose(run):
             print(package, "version unavailable or ambiguous")
             ok = False
             continue
-        print(package, next(iter(names)), next(iter(codes)))
-        if package == PACKAGE and (names != {VERSION} or codes != {VERSION_CODE}):
-            print(f"Installed build differs from {VERSION} ({VERSION_CODE}). "
-                  "Do not use it as patch input. Verify a separate original APK with preflight.")
-            ok = False
+        name, code = next(iter(names)), next(iter(codes))
+        print(package, name, code)
+        if package == PACKAGE:
+            expected = ORIGINAL_CODES.get(name)
+            if code != expected:
+                print(f"Expected original {name} ({expected})." if expected else "Unknown Snapchat version.")
+                print("Do not use this install as patch input. Verify a separate original.")
+                ok = False
+            elif name != VERSION:
+                print("Experimental version match only. Verify original with snapchat_candidate.py.")
         # Filter on the device. No logcat, screens, messages, or exit descriptions in the report.
         history = shell(f"dumpsys activity exit-info {package} | grep -oE ' reason=[0-9]+'")
         reasons = Counter(re.findall(r"\breason=(\d+)", history))

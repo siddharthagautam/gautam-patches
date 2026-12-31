@@ -60,11 +60,14 @@ def smoke(run, apk=None, wait=time.sleep):
     if "Status: ok" not in result:
         raise ValueError("Launcher did not report success.")
     wait(12)
+    offline()
     if not shell("pidof", PACKAGE):
         raise ValueError("App exited during startup.")
     history = shell("dumpsys", "activity", "exit-info", PACKAGE)
     if re.search(r"\breason=(4|5|6)\b", history):
         raise ValueError("Crash or ANR recorded.")
+    if "Historical Process Exit" not in history and not re.search(r"\breason=\d+", history):
+        raise ValueError("Process alive, but exit history unavailable. Crash status unknown.")
     print("Process alive after 12 seconds. No crash or ANR found in retained exits.")
     print("No sign-in, feed, camera or account safety claim.")
 

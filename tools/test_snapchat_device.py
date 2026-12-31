@@ -46,8 +46,15 @@ class DeviceTests(unittest.TestCase):
     def test_version_mismatch(self):
         code, text = self.report("14.37.0.56", 2147483647)
         self.assertEqual(code, 1)
-        self.assertIn("14.35.1.0 (332472)", text)
+        self.assertIn("14.37.0.56 (335872)", text)
         self.assertIn("app.morphe.manager", text)
+
+    def test_experimental_version_pair(self):
+        code, text = self.report("14.37.0.56", 335872)
+        self.assertEqual(code, 0)
+        self.assertIn("Experimental", text)
+        self.assertEqual(self.report("14.37.0.56", 332472)[0], 1)
+        self.assertEqual(self.report("14.38.0.0", 335872)[0], 1)
 
     def test_matching_name_with_different_code(self):
         self.assertEqual(self.report("14.35.1.0", 2147483647)[0], 1)

@@ -55,6 +55,18 @@ class EmulatorTests(unittest.TestCase):
             self.answers[key] = original
 
     def test_decline_crash(self):
-        self.answers["dumpsys activity exit-info " + PACKAGE] = "reason=5"
-        with self.assertRaisesRegex(ValueError, "Crash"):
+        for reason in (4, 5, 6):
+            self.answers["dumpsys activity exit-info " + PACKAGE] = f"reason={reason}"
+            with self.assertRaisesRegex(ValueError, "Crash"):
+                self.launch()
+
+    def test_unreadable_history(self):
+        self.answers["dumpsys activity exit-info " + PACKAGE] = "Permission Denial"
+        with self.assertRaisesRegex(ValueError, "unknown"):
             self.launch()
+
+    def test_network_returns_during_launch(self):
+        def reconnect(_):
+            self.answers["ip -4 route show table all"] = "default via 10.0.2.2"
+        with redirect_stdout(StringIO()), self.assertRaisesRegex(ValueError, "network route"):
+            smoke(self.run_command, "test.apk", reconnect)
